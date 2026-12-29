@@ -1,0 +1,14 @@
+node_modules
+artifacts
+cache
+coverage
+types
+ignition/deployments
+*.env
+.env*
+!.env.example
+.layerline-seed-wallets.json
+*.seed-wallets.json
+.DS_Store
+*.key
+*.pem

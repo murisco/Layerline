@@ -1,0 +1,308 @@
+{
+  "schemaVersion": 1,
+  "network": "bscTestnet",
+  "chainId": 97,
+  "status": "seeded",
+  "confidentialToken": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+  "underlyingToken": "0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC",
+  "layerline": "0x10b28B3D4eF0938e27DC855E68B58494CF727992",
+  "deployTxHash": "0xfc2f3106fc4f43bb831fcf22b2ff42bd07ee29fe3557bad0040f6eddae939576",
+  "deployer": "0x8Bab62A169Dbebc4Fb18A1c9484145a2BC32cadE",
+  "treatyId": "1",
+  "parties": {
+    "cedent": "0x8Bab62A169Dbebc4Fb18A1c9484145a2BC32cadE",
+    "adjuster": "0xD1E6d31E98DB74725e55b2ece72A7b2703D339c4",
+    "auditor": "0x1d7F0Df4371085C7b7c98dD5870027660A027627",
+    "reinsurers": [
+      {
+        "label": "reinsurerA",
+        "address": "0x4860cab9066aF6d77A45a0aC3F847Eb0c67e28Fb",
+        "shareBps": 5000,
+        "collateralBaseUnits": "750000000"
+      },
+      {
+        "label": "reinsurerB",
+        "address": "0xDCA553520bAFB238645Ce12a1d938226fD6C89E2",
+        "shareBps": 3000,
+        "collateralBaseUnits": "450000000"
+      },
+      {
+        "label": "reinsurerC",
+        "address": "0x7F2D1c7CbFf4830Cc3873a4C001a540D64Fc8BE8",
+        "shareBps": 2000,
+        "collateralBaseUnits": "300000000"
+      }
+    ]
+  },
+  "demoTerms": {
+    "note": "Public demo inputs so judges can verify authorised decryption. A real treaty would keep these private.",
+    "unit": "cUSDCMock base units (6 decimals)",
+    "retentionBaseUnits": "250000000",
+    "layerLimitBaseUnits": "1000000000",
+    "aggregateLimitBaseUnits": "1500000000",
+    "reinstatementPremiumBps": 1000,
+    "wrapPerReinsurerBaseUnits": "2000000000"
+  },
+  "placement": {
+    "placed": true,
+    "finalised": true
+  },
+  "claims": [
+    {
+      "claimId": "1",
+      "documentLabel": "layerline-demo-claim-1",
+      "documentHash": "0x51b7057e0739ebb28850c28ed4ea04e70d84adddd7e3ce2f1c885345a561513f",
+      "claimAmountBaseUnits": "850000000",
+      "expectedRecoveryBaseUnits": "600000000",
+      "status": "settled"
+    }
+  ],
+  "transactions": [
+    {
+      "step": "deployLayerline",
+      "actor": "cedent",
+      "hash": "0xfc2f3106fc4f43bb831fcf22b2ff42bd07ee29fe3557bad0040f6eddae939576",
+      "blockNumber": "151182727",
+      "status": "success"
+    },
+    {
+      "step": "fundGas:reinsurerA",
+      "actor": "cedent",
+      "hash": "0xb9bfbbaefc0a2a1b3db36ba21e4db7f54a5257f75c60b2c3812169cfe08a585b",
+      "blockNumber": "151182823",
+      "status": "success"
+    },
+    {
+      "step": "fundGas:reinsurerB",
+      "actor": "cedent",
+      "hash": "0xb5fcf40c55f7e13c9466857fcff4f565feca9dfe05ba297352e33553a049c39b",
+      "blockNumber": "151182834",
+      "status": "success"
+    },
+    {
+      "step": "fundGas:reinsurerC",
+      "actor": "cedent",
+      "hash": "0xe7b17c4083d087771fa1f08a5449ed44200f1ad1f717b49d5bb27f481442d2dd",
+      "blockNumber": "151182844",
+      "status": "success"
+    },
+    {
+      "step": "fundGas:adjuster",
+      "actor": "cedent",
+      "hash": "0x8650df0b5c4c7a4f9b5ad5e6c2b318a2c1e2d91c8772efb7e9a94bf36f1a25a1",
+      "blockNumber": "151182855",
+      "status": "success"
+    },
+    {
+      "step": "createTreaty:treaty-1",
+      "actor": "cedent",
+      "hash": "0xd0afe415ecec4d919cfb3c187e3a6f24a727d72cbe8fdc0619640e5b45e9a574",
+      "blockNumber": "151279660",
+      "status": "success"
+    },
+    {
+      "step": "mintUsdcMock:treaty-1:reinsurerA",
+      "actor": "reinsurerA",
+      "hash": "0xc1bf2923e78ae09060dee0dfca53a9d10050b7b3936c95f407a9fbc75a740d15",
+      "blockNumber": "151279674",
+      "status": "success"
+    },
+    {
+      "step": "approveWrap:treaty-1:reinsurerA",
+      "actor": "reinsurerA",
+      "hash": "0x128947291163cd90073cc0a06c9461be32e21121a90e7309bfb4721e595f4e26",
+      "blockNumber": "151279684",
+      "status": "success"
+    },
+    {
+      "step": "wrap:treaty-1:reinsurerA",
+      "actor": "reinsurerA",
+      "hash": "0x581688272b88207dea79c2616f0d2c769e87cbddf4b43e12f2f1cbb6cd349d90",
+      "blockNumber": "151279695",
+      "status": "success"
+    },
+    {
+      "step": "setOperator:treaty-1:reinsurerA",
+      "actor": "reinsurerA",
+      "hash": "0xc902442456d0d498a875c93abe10d37f88305f2813b6dab1366c59becf2948b6",
+      "blockNumber": "151279707",
+      "status": "success"
+    },
+    {
+      "step": "submitShare:treaty-1:reinsurerA",
+      "actor": "reinsurerA",
+      "hash": "0x8d458ad6121c6b0c9b889cf75765f782aff7222cdbf494c5707b28729cdc47e0",
+      "blockNumber": "151279758",
+      "status": "success"
+    },
+    {
+      "step": "submitCollateral:treaty-1:reinsurerA",
+      "actor": "reinsurerA",
+      "hash": "0x92f41f5bcd9f0d3170ad4f7386eaca33d370f9193e3feff15b4c6bb5e45578a0",
+      "blockNumber": "151279805",
+      "status": "success"
+    },
+    {
+      "step": "mintUsdcMock:treaty-1:reinsurerB",
+      "actor": "reinsurerB",
+      "hash": "0x413abf17c6c654d511bf6702c0d1ebfda9e5a0ed11d493e5d39d35ef911b8dbd",
+      "blockNumber": "151279810",
+      "status": "success"
+    },
+    {
+      "step": "approveWrap:treaty-1:reinsurerB",
+      "actor": "reinsurerB",
+      "hash": "0x1987213b2af1ab5259ff94d621cc005e4be03e451b548ce6b93d81f8eb382cc5",
+      "blockNumber": "151279822",
+      "status": "success"
+    },
+    {
+      "step": "wrap:treaty-1:reinsurerB",
+      "actor": "reinsurerB",
+      "hash": "0x97da9735ee823277e8cfd5c69e691980176da3cf70b36fa677165fc10a140726",
+      "blockNumber": "151279833",
+      "status": "success"
+    },
+    {
+      "step": "setOperator:treaty-1:reinsurerB",
+      "actor": "reinsurerB",
+      "hash": "0x3f5b097db6ee8b145194c893bb879c47127bb08fb4ddcb02bf6287a6f5a47986",
+      "blockNumber": "151279845",
+      "status": "success"
+    },
+    {
+      "step": "submitShare:treaty-1:reinsurerB",
+      "actor": "reinsurerB",
+      "hash": "0x7c5b1ddd41d67b9fecc9b02c30adba65fb8a470c9a489ee5906ebcffb5f79856",
+      "blockNumber": "151279901",
+      "status": "success"
+    },
+    {
+      "step": "submitCollateral:treaty-1:reinsurerB",
+      "actor": "reinsurerB",
+      "hash": "0x63205700f86e7ac5514153b0f2bcf1c2a36699404adc3dbaf47ca32b1f045fe1",
+      "blockNumber": "151279962",
+      "status": "success"
+    },
+    {
+      "step": "mintUsdcMock:treaty-1:reinsurerC",
+      "actor": "reinsurerC",
+      "hash": "0xc4a8c09f073a87e690a93dee2156de16bc56cfa181c58a3c1db59c756decded6",
+      "blockNumber": "151279967",
+      "status": "success"
+    },
+    {
+      "step": "approveWrap:treaty-1:reinsurerC",
+      "actor": "reinsurerC",
+      "hash": "0xc966291f8d0f0a093bd9d05d9c44f14db44152cd256199677de4a8ae8ac24e69",
+      "blockNumber": "151279979",
+      "status": "success"
+    },
+    {
+      "step": "wrap:treaty-1:reinsurerC",
+      "actor": "reinsurerC",
+      "hash": "0x0a5dd190279a238fedca55b68f5f2afe49961c16dbbc2e4f0ca7b575c4509605",
+      "blockNumber": "151279990",
+      "status": "success"
+    },
+    {
+      "step": "setOperator:treaty-1:reinsurerC",
+      "actor": "reinsurerC",
+      "hash": "0xdadb451d6fd30e6f11b184469bb315865ac6879f2ad9cd9a8f67238264acb027",
+      "blockNumber": "151280002",
+      "status": "success"
+    },
+    {
+      "step": "submitShare:treaty-1:reinsurerC",
+      "actor": "reinsurerC",
+      "hash": "0xcac8b5414b9a6df6ffb57522430a942725a84c558a25d47c66c31d81c94392a7",
+      "blockNumber": "151280120",
+      "status": "success"
+    },
+    {
+      "step": "submitCollateral:treaty-1:reinsurerC",
+      "actor": "reinsurerC",
+      "hash": "0xecbd6b1d5cc06b3b1c7a4d2f212b9ddfc182fe9b28cacad056d94ecfe8ede202",
+      "blockNumber": "151280221",
+      "status": "success"
+    },
+    {
+      "step": "submitPlacement:treaty-1",
+      "actor": "cedent",
+      "hash": "0x9a0f99e6911c71afe1e81b5471f5d3d4694007546c9b844abcfed9bd0f08c6bd",
+      "blockNumber": "151280226",
+      "status": "success"
+    },
+    {
+      "step": "finalisePlacement:treaty-1",
+      "actor": "cedent",
+      "hash": "0x0031226aef5c22fc63f6af1b964ed29646ff2a2ff37cadf1764e85dcb935a450",
+      "blockNumber": "151280259",
+      "status": "success"
+    },
+    {
+      "step": "calculateClaim:treaty-1:claim-1",
+      "actor": "adjuster",
+      "hash": "0x9148f24a35af7c0620d5af715f4cc6f151452ee42ad23d920025b21efa1b1745",
+      "blockNumber": "151280338",
+      "status": "success"
+    },
+    {
+      "step": "settleClaimShare:treaty-1:claim-1:reinsurerA",
+      "actor": "adjuster",
+      "hash": "0xa125a1ef118925bbfdd835a5225f35c7b2ed15097e6c913ae9414951b8d5895e",
+      "blockNumber": "151280342",
+      "status": "success"
+    },
+    {
+      "step": "settleClaimShare:treaty-1:claim-1:reinsurerB",
+      "actor": "adjuster",
+      "hash": "0x7f18bd9e2eda7f058e9e41d07441b12e5613073738b5e0d8a428b4b1343e862e",
+      "blockNumber": "151280353",
+      "status": "success"
+    },
+    {
+      "step": "settleClaimShare:treaty-1:claim-1:reinsurerC",
+      "actor": "adjuster",
+      "hash": "0x61efe77cc7e1f80b170561e6859ca5659dc8f05a84f883d92fcd8e27a00b41b5",
+      "blockNumber": "151280365",
+      "status": "success"
+    },
+    {
+      "step": "finaliseClaim:treaty-1:claim-1",
+      "actor": "adjuster",
+      "hash": "0x285a3f61a6eca8f069a34d4f58a1921b0d2fa628c9e9695dd25a35aecafc25fb",
+      "blockNumber": "151280376",
+      "status": "success"
+    },
+    {
+      "step": "recordPremiumShare:treaty-1:claim-1:reinsurerA",
+      "actor": "adjuster",
+      "hash": "0xec40a20dc63d3df7f6db04e9bacee1468ad25e832cc81ae61231fa1d5aa0db15",
+      "blockNumber": "151280388",
+      "status": "success"
+    },
+    {
+      "step": "recordPremiumShare:treaty-1:claim-1:reinsurerB",
+      "actor": "adjuster",
+      "hash": "0x05cdad5d2a1ec633bff10c976db5263401e45430520f2a6d410cf5b6a348c9b1",
+      "blockNumber": "151280401",
+      "status": "success"
+    },
+    {
+      "step": "recordPremiumShare:treaty-1:claim-1:reinsurerC",
+      "actor": "adjuster",
+      "hash": "0x23cf4e2c0a15f66a0d42bad2a58a0192b03a6ca5f489191022692a88fa3b03fa",
+      "blockNumber": "151280411",
+      "status": "success"
+    }
+  ],
+  "lastError": null,
+  "notes": [
+    "BSC testnet only (chain 97). No mainnet deployment and no real funds.",
+    "This record contains public addresses and transaction hashes only. It must never contain private keys.",
+    "Prepared before deployment: the deploy and seed scripts fill this file in. See docs/BSC-TESTNET-SEEDING.md."
+  ],
+  "createdAt": "2026-12-28T19:43:26.000Z",
+  "updatedAt": "2026-12-29T09:48:35.197Z"
+}

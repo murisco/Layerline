@@ -314,3 +314,27 @@ document.getElementById("reset-btn").addEventListener("click", () => {
 /* Initial paint */
 setRole("public");
 renderSimulation();
+
+/* ---------- Section menu: one short view at a time ---------- */
+(function () {
+  var views = ["overview", "treaty", "roles", "proof", "try"];
+  var aliases = { top: "overview", live: "treaty", privacy: "roles",
+    walkthrough: "roles", how: "overview", main: "overview" };
+  function show(name, scroll) {
+    if (aliases[name]) name = aliases[name];
+    if (views.indexOf(name) === -1) name = "overview";
+    views.forEach(function (v) {
+      var el = document.querySelector('[data-view="' + v + '"]');
+      if (el) el.hidden = v !== name;
+    });
+    document.querySelectorAll("[data-nav]").forEach(function (a) {
+      var on = a.getAttribute("data-nav") === name;
+      a.classList.toggle("active", on);
+      if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+    if (scroll) window.scrollTo({ top: 0, behavior: "instant" });
+  }
+  function fromHash(scroll) { show(location.hash.replace("#", ""), scroll); }
+  window.addEventListener("hashchange", function () { fromHash(true); });
+  fromHash(false);
+})();

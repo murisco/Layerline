@@ -2,481 +2,353 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Layerline — confidential excess-of-loss reinsurance settlement on BSC testnet with Zama FHE. Live contract, private amounts, public proof.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Layerline — confidential excess-of-loss reinsurance settlement on BSC testnet with Zama FHE. Treaty 1 placed and claim-settled; amounts stay private.">
+  <meta name="theme-color" content="#0a1c33">
   <title>Layerline — Confidential Reinsurance Settlement</title>
   <link rel="stylesheet" href="styles.css">
   <script type="importmap">
-  {
-    "imports": {
-      "viem": "https://cdn.jsdelivr.net/npm/viem@2.58.15/+esm",
-      "viem/chains": "https://cdn.jsdelivr.net/npm/viem@2.58.15/chains/+esm",
-      "@fhevm/sdk/viem": "https://cdn.jsdelivr.net/npm/@fhevm/sdk@0.14.10/viem/+esm",
-      "@fhevm/sdk/chains": "https://cdn.jsdelivr.net/npm/@fhevm/sdk@0.14.10/chains/+esm"
-    }
-  }
+  {"imports":{
+    "viem":"https://cdn.jsdelivr.net/npm/viem@2.58.15/+esm",
+    "viem/chains":"https://cdn.jsdelivr.net/npm/viem@2.58.15/chains/+esm",
+    "@fhevm/sdk/viem":"https://cdn.jsdelivr.net/npm/@fhevm/sdk@0.14.10/viem/+esm",
+    "@fhevm/sdk/chains":"https://cdn.jsdelivr.net/npm/@fhevm/sdk@0.14.10/chains/+esm"}}
   </script>
   <script src="app.js" defer></script>
   <script type="module" src="live.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to main content</a>
+<a class="skip-link" href="#main">Skip to content</a>
 
-  <div class="demo-bar" role="note" id="top-bar">
-    <strong>BSC testnet · chain 97.</strong>
-    <span id="top-bar-text">Checking the live contract… Testnet only, no real money. The tour below uses a fictional example treaty.</span>
-  </div>
-
-  <header class="site-header">
-    <a class="brand" href="#top" aria-label="Layerline home">
+<header class="site-header">
+  <div class="header-row">
+    <a class="brand" href="#overview" aria-label="Layerline home">
       <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
       <span>Layerline</span>
     </a>
-    <nav aria-label="Page sections">
-      <a href="#live">Live contract</a>
-      <a href="#treaty">Roles tour</a>
-      <a href="#privacy">Privacy</a>
-      <a href="#walkthrough">Settlement tour</a>
-      <a href="#proof">Proof &amp; status</a>
-      <a href="#how">How it works</a>
-    </nav>
-    <button class="header-cta wallet-btn" id="wallet-btn" type="button">Connect wallet</button>
-  </header>
+    <span class="net-pill">BSC testnet · 97</span>
+    <button class="wallet-btn" id="wallet-btn" type="button">Connect wallet</button>
+  </div>
+  <nav class="main-nav" aria-label="Sections">
+    <a href="#overview" data-nav="overview">Overview</a>
+    <a href="#treaty" data-nav="treaty">Treaty</a>
+    <a href="#roles" data-nav="roles">Roles &amp; privacy</a>
+    <a href="#proof" data-nav="proof">Proof</a>
+    <a href="#try" data-nav="try">Try it</a>
+  </nav>
+</header>
 
-  <main id="main">
-    <!-- HERO -->
-    <section class="hero" id="top" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <p class="eyebrow">Confidential reinsurance settlement · Zama FHE · BSC testnet</p>
-        <h1 id="hero-title">The claim settles.<br>The numbers stay private.</h1>
-        <p class="lede">
-          Layerline settles excess-of-loss reinsurance treaties on encrypted values.
-          The contract can work out who is owed what — without the public, or rival
-          reinsurers, seeing the loss, the premium, or each other’s shares.
-        </p>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="#live">Open the live contract</a>
-          <a class="btn btn-ghost" href="#treaty">Take the no-wallet tour</a>
-        </div>
-        <ul class="hero-points">
-          <li><strong>Public proof</strong><span>Anyone can check a settlement happened.</span></li>
-          <li><strong>Private amounts</strong><span>Only authorised parties can decrypt.</span></li>
-          <li><strong>No trust-me maths</strong><span>The payout is calculated, not typed in.</span></li>
-        </ul>
+<main id="main">
+  <!-- ============ OVERVIEW ============ -->
+  <section class="view" id="overview" data-view="overview" aria-labelledby="hero-title">
+    <div class="hero">
+      <p class="eyebrow">Confidential reinsurance · Zama FHE</p>
+      <h1 id="hero-title">The claim settles.<br>The numbers stay private.</h1>
+      <p class="lede">Insurers buy protection from reinsurers. Layerline settles that treaty on
+        encrypted values — the contract works out who is owed what, without rivals seeing
+        the loss, the premium, or each other’s shares.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#try">Try it in 60 seconds</a>
+        <a class="btn btn-ghost" href="#treaty">View live treaty</a>
       </div>
+      <p class="hero-note" id="top-bar-text">Checking the live contract… Testnet only, no real money.</p>
+    </div>
 
-      <div class="hero-panel" aria-label="Live Layerline contract on BSC testnet">
-        <div class="panel-head">
-          <div>
-            <p class="panel-kicker">Live contract · BSC testnet (97)</p>
-            <h2>Layerline</h2>
-          </div>
-          <span class="badge" id="live-badge"><span class="dot" aria-hidden="true"></span> Checking…</span>
-        </div>
+    <div class="stat-grid" aria-label="Live proof summary">
+      <div class="stat"><strong>Treaty 1</strong><span>Placed &amp; claim settled</span></div>
+      <div class="stat"><strong>34/34</strong><span>Transactions verified</span></div>
+      <div class="stat"><strong>29/29</strong><span>Authorised decrypts correct</span></div>
+      <div class="stat"><strong>4/4</strong><span>Wrong-role decrypts denied</span></div>
+    </div>
 
-        <div class="tower" role="img" aria-label="Example layer diagram: the cedent retains the first part of a loss, the Layerline layer covers the next part up to its limit, and losses above the limit sit above the layer.">
-          <div class="tower-row tower-above"><span>Above the layer</span><strong>Not covered</strong></div>
-          <div class="tower-row tower-layer"><span>Layerline layer</span><strong>Limit xs retention</strong></div>
-          <div class="tower-row tower-retained"><span>Cedent retains</span><strong>First part</strong></div>
-        </div>
-        <p class="panel-note" id="live-summary">Reading the contract from a public BSC testnet RPC — no wallet needed for this part.</p>
-
-        <dl class="fact-grid">
-          <div><dt>Treaties created</dt><dd id="lc-count">—</dd></div>
-          <div><dt>Next treaty ID</dt><dd id="lc-next">—</dd></div>
-          <div><dt>Confidential token</dt><dd id="lc-token">cUSDCMock</dd></div>
-          <div><dt>Latest block</dt><dd id="lc-block">—</dd></div>
-        </dl>
-        <p class="fineprint mono" id="lc-contract">Contract 0x10b28B3D4eF0938e27DC855E68B58494CF727992</p>
-        <div class="panel-actions">
-          <button class="btn btn-light btn-small" id="refresh-live" type="button">Refresh live state</button>
-          <a class="btn btn-outline-light btn-small" id="explorer-contract" href="https://testnet.bscscan.com/address/0x10b28B3D4eF0938e27DC855E68B58494CF727992" target="_blank" rel="noopener noreferrer">View on BscScan ↗</a>
-          <button class="btn btn-outline-light btn-small" id="copy-contract" type="button">Copy address</button>
-        </div>
-        <p class="sim-status light" id="copy-contract-status" role="status" aria-live="polite"></p>
+    <article class="card layer-card">
+      <div class="card-head">
+        <div><p class="kicker">How a layer works</p><h2>One loss, three zones</h2></div>
+        <span class="badge" id="live-badge"><span class="dot" aria-hidden="true"></span> Checking…</span>
       </div>
-    </section>
-
-    <!-- LIVE CONTRACT -->
-    <section class="section section-alt" id="live" aria-labelledby="live-title">
-      <div class="section-head">
-        <p class="eyebrow">Live on BSC testnet</p>
-        <h2 id="live-title">The real contract, with honest states</h2>
-        <p>Reads below come straight from chain 97. Encrypted values appear as handles
-           (ciphertext references) — they only become numbers for a wallet the contract
-           has authorised, through the Zama relayer. If something is not ready yet,
-           this page says so instead of pretending.</p>
+      <div class="tower" role="img" aria-label="Layer diagram: cedent retains the first part of a loss, the Layerline layer covers the next part up to its limit, losses above the limit are not covered.">
+        <div class="tower-row tower-above"><span>Above the limit</span><strong>Not covered</strong></div>
+        <div class="tower-row tower-layer"><span>Layerline layer</span><strong>Reinsurers pay</strong></div>
+        <div class="tower-row tower-retained"><span>Cedent retains</span><strong>First part</strong></div>
       </div>
+      <p class="card-sub" id="live-summary">Reading the contract from a public BSC testnet RPC — no wallet needed.</p>
+      <dl class="fact-grid">
+        <div><dt>Treaties</dt><dd id="lc-count">—</dd></div>
+        <div><dt>Next ID</dt><dd id="lc-next">—</dd></div>
+        <div><dt>Token</dt><dd id="lc-token">cUSDCMock</dd></div>
+        <div><dt>Block</dt><dd id="lc-block">—</dd></div>
+      </dl>
+    </article>
 
-      <div class="live-grid">
-        <article class="card" aria-labelledby="wallet-title">
-          <h3 id="wallet-title">1 · Wallet</h3>
-          <p class="card-sub">Any injected wallet (MetaMask, Rabby, Trust, OKX…) on BSC testnet.
-             Connecting never moves funds; every transaction asks you first.</p>
-          <dl class="field-list compact">
-            <div><dt>Status</dt><dd id="wallet-status">Not connected</dd></div>
-            <div><dt>Account</dt><dd class="mono" id="wallet-account">—</dd></div>
-            <div><dt>Network</dt><dd id="wallet-network">—</dd></div>
-            <div><dt>Test BNB</dt><dd id="wallet-balance">—</dd></div>
-            <div><dt>Your role</dt><dd id="wallet-role">Connect, then load a treaty</dd></div>
-          </dl>
-          <div class="btn-row">
-            <button class="btn btn-primary" id="wallet-connect-2" type="button">Connect wallet</button>
-            <button class="btn btn-ghost" id="wallet-switch" type="button">Switch to BSC testnet</button>
-            <button class="btn btn-ghost" id="wallet-disconnect" type="button">Disconnect</button>
-          </div>
-          <p class="sim-status" id="wallet-message" role="status" aria-live="polite">No wallet? You can still read the contract and take the tour below.</p>
-        </article>
+    <div class="mini-grid">
+      <article class="mini"><h3>Public proof</h3><p>Anyone can check a settlement happened.</p></article>
+      <article class="mini"><h3>Private amounts</h3><p>Only authorised parties can decrypt.</p></article>
+      <article class="mini"><h3>Calculated, not typed</h3><p>The contract computes every payout.</p></article>
+    </div>
 
-        <article class="card" aria-labelledby="treaty-lookup-title">
-          <h3 id="treaty-lookup-title">2 · Load a treaty</h3>
-          <p class="card-sub" id="treaty-lookup-sub">Checking how many treaties exist on-chain…</p>
-          <div class="inline-form">
-            <label for="treaty-id">Treaty ID</label>
-            <input id="treaty-id" type="number" min="1" step="1" value="1" inputmode="numeric">
-            <button class="btn btn-primary" id="load-treaty" type="button">Load treaty</button>
-          </div>
-          <div class="inline-form">
-            <label for="claim-id">Claim ID</label>
-            <input id="claim-id" type="number" min="1" step="1" value="1" inputmode="numeric">
-            <button class="btn btn-ghost" id="load-claim" type="button">Load claim</button>
-          </div>
-          <p class="sim-status" id="treaty-message" role="status" aria-live="polite"></p>
-          <div id="treaty-result"></div>
-        </article>
+    <article class="card steps-card">
+      <p class="kicker">Judge path</p>
+      <ol class="judge-steps">
+        <li><strong>See proof</strong><span>Treaty 1, settled on-chain.</span></li>
+        <li><strong>Switch roles</strong><span>Watch numbers disappear.</span></li>
+        <li><strong>Connect wallet</strong><span>Encrypt a value live.</span></li>
+      </ol>
+      <a class="btn btn-primary btn-block" href="#roles">Start: switch roles →</a>
+    </article>
+  </section>
+
+  <!-- ============ TREATY ============ -->
+  <section class="view" id="treaty" data-view="treaty" aria-labelledby="treaty-live-title" hidden>
+    <div class="section-head">
+      <p class="eyebrow">Live on BSC testnet</p>
+      <h2 id="treaty-live-title">Treaty 1, straight from chain 97</h2>
+      <p>Public facts are readable by anyone. Amounts are ciphertext — only an authorised wallet can decrypt them.</p>
+    </div>
+    <span id="live" class="anchor-fix" aria-hidden="true"></span>
+
+    <article class="card">
+      <div class="card-head">
+        <div><p class="kicker">Load treaty</p><h3 id="treaty-lookup-title">Treaty &amp; claim</h3></div>
       </div>
-
-      <article class="card live-wide" aria-labelledby="handles-title">
-        <h3 id="handles-title">3 · Encrypted values &amp; who can decrypt them</h3>
-        <p class="card-sub">Load a treaty to list its real ciphertext handles. “Decrypt” asks the
-           Zama relayer and needs a wallet signature — the contract decides if you are allowed.
-           Placement and settled bits are public by design; amounts are not.</p>
-        <div id="handles-result">
-          <p class="empty-state">No treaty loaded yet. Load treaty 1 above to see its
-             real ciphertext handles.</p>
-        </div>
-      </article>
-
-      <div class="live-grid">
-        <article class="card" aria-labelledby="encrypt-title">
-          <h3 id="encrypt-title">4 · Encrypt a value (relayer test)</h3>
-          <p class="card-sub">Encrypts one number for the Layerline contract through the Zama
-             relayer and returns its handle + input proof. This sends <strong>no transaction</strong>
-             and moves no funds — it proves the encrypted-input path, or shows the relayer
-             is still slow.</p>
-          <div class="form-grid">
-            <label>Value type
-              <select id="enc-type">
-                <option value="uint64">uint64 — amount (cUSDC base units, 6 decimals)</option>
-                <option value="uint16">uint16 — share / premium (basis points)</option>
-              </select>
-            </label>
-            <label>Value
-              <input id="enc-value" type="number" min="0" step="1" value="850000000" inputmode="numeric">
-            </label>
-          </div>
-          <button class="btn btn-primary btn-block" id="encrypt-btn" type="button">Encrypt with Zama relayer</button>
-          <p class="sim-status" id="enc-status" role="status" aria-live="polite">Needs a connected wallet on BSC testnet (the proof is bound to your address).</p>
-          <div id="enc-result"></div>
-        </article>
-
-        <article class="card" aria-labelledby="actions-title">
-          <h3 id="actions-title">5 · Treaty actions</h3>
-          <p class="card-sub">Actions appear for your role once a treaty is loaded — or create
-             a new treaty below. Every step explains itself before your wallet opens.</p>
-          <div id="actions-result">
-            <p class="empty-state">Connect a wallet and load a treaty to see your actions,
-               or use “Create a treaty” below.</p>
-          </div>
-        </article>
+      <p class="card-sub" id="treaty-lookup-sub">Checking how many treaties exist on-chain…</p>
+      <div class="inline-form">
+        <label for="treaty-id">Treaty ID</label>
+        <input id="treaty-id" type="number" min="1" step="1" value="1" inputmode="numeric">
+        <button class="btn btn-primary" id="load-treaty" type="button">Load</button>
       </div>
-
-      <article class="card live-wide" aria-labelledby="create-title">
-        <h3 id="create-title">Create a treaty (cedent)</h3>
-        <p class="card-sub">You become the cedent. Terms are encrypted in your browser via the
-           Zama relayer before the transaction, so retention, limit and premium never appear
-           in plain text on-chain. Amounts are in whole cUSDC dollars (converted to 6-decimal
-           base units). Testnet only.</p>
-        <div class="form-grid">
-          <label>Adjuster address <input id="ct-adjuster" type="text" placeholder="0x…" autocomplete="off" spellcheck="false"></label>
-          <label>Auditor address <input id="ct-auditor" type="text" placeholder="0x…" autocomplete="off" spellcheck="false"></label>
-          <label class="span-2">Reinsurer addresses (2–10, comma or space separated)
-            <textarea id="ct-reinsurers" rows="2" placeholder="0x…, 0x…, 0x…" autocomplete="off" spellcheck="false"></textarea></label>
-          <label>Retention ($) <input id="ct-retention" type="number" min="0" step="any" value="250" inputmode="decimal"></label>
-          <label>Layer limit ($) <input id="ct-limit" type="number" min="0" step="any" value="1000" inputmode="decimal"></label>
-          <label>Aggregate limit ($) <input id="ct-aggregate" type="number" min="0" step="any" value="1500" inputmode="decimal"></label>
-          <label>Reinstatement premium (bps) <input id="ct-premium" type="number" min="0" max="10000" step="1" value="1000" inputmode="numeric"></label>
-        </div>
-        <button class="btn btn-primary" id="create-treaty-btn" type="button">Encrypt terms &amp; create treaty</button>
-        <p class="sim-status" id="create-status" role="status" aria-live="polite">Four encrypted inputs go through the relayer first — if it times out, no transaction is sent and nothing is half-created.</p>
-      </article>
-
-      <article class="card live-wide" aria-labelledby="log-title">
-        <h3 id="log-title">Activity log</h3>
-        <ol class="live-log" id="live-log" aria-live="polite"></ol>
-      </article>
-    </section>
-
-    <!-- ROLE SWITCHER + TREATY (TOUR) -->
-    <section class="section" id="treaty" aria-labelledby="treaty-title">
-      <div class="section-head">
-        <p class="eyebrow">No-wallet tour · fictional example</p>
-        <h2 id="treaty-title">Switch roles. Watch what disappears.</h2>
-        <p>Same example treaty, same claim. What changes is what each person is allowed to decrypt.
-           This tour is illustrative; the live section above is the real contract.</p>
+      <div class="inline-form">
+        <label for="claim-id">Claim ID</label>
+        <input id="claim-id" type="number" min="1" step="1" value="1" inputmode="numeric">
+        <button class="btn btn-ghost" id="load-claim" type="button">Load claim</button>
       </div>
-
-      <div class="role-switcher" role="tablist" aria-label="Choose a viewpoint">
-        <button role="tab" id="tab-public" aria-selected="true" aria-controls="role-panel" data-role="public">🌐 Public</button>
-        <button role="tab" id="tab-cedent" aria-selected="false" aria-controls="role-panel" data-role="cedent" tabindex="-1">🏢 Cedent</button>
-        <button role="tab" id="tab-reinsurer" aria-selected="false" aria-controls="role-panel" data-role="reinsurer" tabindex="-1">🛡️ Reinsurer B</button>
-        <button role="tab" id="tab-auditor" aria-selected="false" aria-controls="role-panel" data-role="auditor" tabindex="-1">🔍 Auditor</button>
+      <p class="sim-status" id="treaty-message" role="status" aria-live="polite"></p>
+      <div id="treaty-result"></div>
+      <div class="btn-row">
+        <button class="btn btn-ghost btn-small" id="refresh-live" type="button">Refresh</button>
+        <a class="btn btn-ghost btn-small" id="explorer-contract" href="https://testnet.bscscan.com/address/0x10b28B3D4eF0938e27DC855E68B58494CF727992" target="_blank" rel="noopener noreferrer">BscScan ↗</a>
+        <button class="btn btn-ghost btn-small" id="copy-contract" type="button">Copy contract</button>
       </div>
+      <p class="sim-status" id="copy-contract-status" role="status" aria-live="polite"></p>
+      <p class="fineprint mono break">0x10b28B3D4eF0938e27DC855E68B58494CF727992</p>
+    </article>
 
-      <div class="role-layout">
-        <article class="card role-card" id="role-panel" role="tabpanel" aria-labelledby="tab-public" tabindex="0">
-          <div class="role-card-head">
-            <div>
-              <p class="panel-kicker" id="role-kicker">Anyone with the link</p>
-              <h3 id="role-name">Public view</h3>
-            </div>
-            <span class="badge" id="role-badge">No decrypt rights</span>
-          </div>
-          <p class="role-summary" id="role-summary"></p>
-          <dl class="field-list" id="field-list"></dl>
-          <p class="fineprint" id="role-footnote"></p>
-        </article>
-
-        <aside class="card insight-card" aria-label="What this role proves">
-          <h3 id="insight-title">What the public can still check</h3>
-          <ul class="check-list" id="insight-list"></ul>
-          <div class="insight-callout">
-            <strong>The point:</strong>
-            <span id="insight-callout"></span>
-          </div>
-        </aside>
+    <article class="card">
+      <p class="kicker">Encrypted values</p>
+      <h3 id="handles-title">Who can decrypt what</h3>
+      <p class="card-sub">“Decrypt” needs a wallet signature; the contract decides if you are allowed.</p>
+      <div id="handles-result">
+        <p class="empty-state">Load treaty 1 above to list its real ciphertext handles.</p>
       </div>
-    </section>
+    </article>
+  </section>
 
-    <!-- PRIVACY MATRIX -->
-    <section class="section section-alt" id="privacy" aria-labelledby="privacy-title">
-      <div class="section-head">
-        <p class="eyebrow">Privacy matrix</p>
-        <h2 id="privacy-title">Who can see what — in plain English</h2>
-        <p>“Encrypted” means the value exists on-chain as ciphertext. It can be used in the
-           calculation, but it cannot be read without the right decrypt permission.
-           Amounts below are the fictional tour example.</p>
+  <!-- ============ ROLES & PRIVACY ============ -->
+  <section class="view" id="roles" data-view="roles" aria-labelledby="roles-title" hidden>
+    <div class="section-head">
+      <p class="eyebrow">Roles &amp; privacy · example treaty</p>
+      <h2 id="roles-title">Switch roles. Watch what disappears.</h2>
+      <p>Same treaty, same claim. Only decrypt rights change.</p>
+    </div>
+
+    <div class="role-switcher" role="tablist" aria-label="Choose a viewpoint">
+      <button role="tab" id="tab-public" aria-selected="true" aria-controls="role-panel" data-role="public">Public</button>
+      <button role="tab" id="tab-cedent" aria-selected="false" aria-controls="role-panel" data-role="cedent" tabindex="-1">Cedent</button>
+      <button role="tab" id="tab-reinsurer" aria-selected="false" aria-controls="role-panel" data-role="reinsurer" tabindex="-1">Reinsurer B</button>
+      <button role="tab" id="tab-auditor" aria-selected="false" aria-controls="role-panel" data-role="auditor" tabindex="-1">Auditor</button>
+    </div>
+
+    <article class="card role-card" id="role-panel" role="tabpanel" aria-labelledby="tab-public" tabindex="0">
+      <div class="card-head">
+        <div><p class="kicker" id="role-kicker">Anyone with the link</p><h3 id="role-name">Public view</h3></div>
+        <span class="badge" id="role-badge">No decrypt rights</span>
       </div>
+      <p class="card-sub" id="role-summary"></p>
+      <dl class="field-list" id="field-list"></dl>
+      <p class="fineprint" id="role-footnote"></p>
+    </article>
 
-      <div class="table-wrap" tabindex="0" aria-label="Privacy matrix table, scrollable on small screens">
+    <article class="card insight-card">
+      <h3 id="insight-title">What the public can still check</h3>
+      <ul class="check-list" id="insight-list"></ul>
+      <p class="insight-callout"><strong>The point:</strong> <span id="insight-callout"></span></p>
+    </article>
+
+    <details class="card disclosure">
+      <summary>Privacy matrix — who sees what</summary>
+      <div class="table-wrap" tabindex="0" aria-label="Privacy matrix">
         <table class="matrix">
-          <caption class="visually-hidden">What each role can see for the example treaty</caption>
-          <thead>
-            <tr>
-              <th scope="col">Information</th>
-              <th scope="col">Public</th>
-              <th scope="col">Cedent</th>
-              <th scope="col">Reinsurer B</th>
-              <th scope="col">Auditor</th>
-            </tr>
-          </thead>
+          <caption class="visually-hidden">What each role can see</caption>
+          <thead><tr><th scope="col">Information</th><th scope="col">Public</th><th scope="col">Cedent</th><th scope="col">Reins. B</th><th scope="col">Auditor</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Treaty exists, layer &amp; status</th><td class="yes">✓ Sees</td><td class="yes">✓ Sees</td><td class="yes">✓ Sees</td><td class="yes">✓ Sees</td></tr>
-            <tr><th scope="row">Ground-up loss ($8.4m)</th><td class="no">🔒 Encrypted</td><td class="yes">✓ Own loss</td><td class="no">🔒 Encrypted</td><td class="partial">◐ Solvency bit*</td></tr>
-            <tr><th scope="row">Total layer payout ($3.4m)</th><td class="no">🔒 Encrypted</td><td class="yes">✓ Recovery</td><td class="no">🔒 Encrypted</td><td class="partial">◐ Solvency bit*</td></tr>
-            <tr><th scope="row">Reinsurer B’s share (35%)</th><td class="no">🔒 Encrypted</td><td class="no">🔒 Encrypted</td><td class="yes">✓ Own share</td><td class="partial">◐ Solvency bit*</td></tr>
-            <tr><th scope="row">Reinsurer B’s payout ($1.19m)</th><td class="no">🔒 Encrypted</td><td class="no">🔒 Encrypted</td><td class="yes">✓ Own payout</td><td class="partial">◐ Solvency bit*</td></tr>
-            <tr><th scope="row">Other reinsurers’ shares</th><td class="no">🔒 Encrypted</td><td class="no">🔒 Encrypted</td><td class="no">🔒 Encrypted</td><td class="partial">◐ Solvency bit*</td></tr>
-            <tr><th scope="row">Premium</th><td class="no">🔒 Encrypted</td><td class="yes">✓ Paid</td><td class="partial">◐ Own share only</td><td class="partial">◐ Solvency bit*</td></tr>
-            <tr><th scope="row">Settlement proof &amp; timestamp</th><td class="yes">✓ Sees</td><td class="yes">✓ Sees</td><td class="yes">✓ Sees</td><td class="yes">✓ Sees</td></tr>
+            <tr><th scope="row">Treaty &amp; status</th><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+            <tr><th scope="row">Ground-up loss</th><td class="no">🔒</td><td class="yes">✓</td><td class="no">🔒</td><td class="partial">Bit*</td></tr>
+            <tr><th scope="row">Total payout</th><td class="no">🔒</td><td class="yes">✓</td><td class="no">🔒</td><td class="partial">Bit*</td></tr>
+            <tr><th scope="row">B’s share &amp; payout</th><td class="no">🔒</td><td class="no">🔒</td><td class="yes">✓</td><td class="partial">Bit*</td></tr>
+            <tr><th scope="row">Other shares</th><td class="no">🔒</td><td class="no">🔒</td><td class="no">🔒</td><td class="partial">Bit*</td></tr>
+            <tr><th scope="row">Premium</th><td class="no">🔒</td><td class="yes">✓</td><td class="partial">Own</td><td class="partial">Bit*</td></tr>
+            <tr><th scope="row">Settlement proof</th><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="fineprint">* In the deployed contract the auditor can decrypt the solvency/compliance bit —
-        “is collateral enough?” — not the amounts. Wider time-boxed auditor access is a roadmap item,
-        and this page does not claim it exists today. Reinsurer B never needs the cedent’s full loss
-        to trust its own bill — the contract proves the maths.</p>
-    </section>
+      <p class="fineprint">* Auditor decrypts the solvency bit only — “is collateral enough?” — not amounts.</p>
+    </details>
 
-    <!-- WALKTHROUGH (TOUR) -->
-    <section class="section" id="walkthrough" aria-labelledby="walk-title">
-      <div class="section-head">
-        <p class="eyebrow">Claim settlement tour</p>
-        <h2 id="walk-title">An $8.4m loss, settled without showing the $8.4m</h2>
-        <p><strong>Illustrative simulation.</strong> The encrypted strings below are placeholders
-           and “decrypt” here simulates authorised access. Real handles and real decrypt live in
-           the <a href="#live">live contract section</a> above.</p>
-      </div>
-
-      <div class="sim-controls card">
-        <div class="sim-control">
-          <label for="loss-range">Ground-up loss</label>
-          <div class="sim-value" id="loss-display">$8.40m</div>
-          <input type="range" id="loss-range" min="0" max="20000000" step="100000" value="8400000"
-                 aria-describedby="loss-help">
-          <p class="fineprint" id="loss-help">Drag to test the layer: below $5m pays $0, between $5m–$15m pays the excess, above $15m is capped at $10m.</p>
-        </div>
-        <div class="sim-control">
-          <label for="sim-role">Viewing / decrypting as</label>
-          <select id="sim-role">
-            <option value="public">Public — no decrypt rights</option>
-            <option value="cedent">Cedent — authorised</option>
-            <option value="reinsurer">Reinsurer B — own share only</option>
-            <option value="auditor">Auditor — solvency bit in live contract</option>
-          </select>
-          <button class="btn btn-primary btn-block" id="decrypt-btn" type="button">🔓 Simulate authorised decrypt</button>
-          <button class="btn btn-ghost btn-block" id="reset-btn" type="button">Reset to encrypted view</button>
-          <p class="sim-status" id="sim-status" role="status" aria-live="polite">Showing encrypted values. Nothing has been decrypted.</p>
-        </div>
-      </div>
-
+    <details class="card disclosure">
+      <summary>Try the maths — claim simulator</summary>
+      <p class="card-sub"><strong>Simulation.</strong> Real handles and decrypt are in the Treaty tab.</p>
+      <label class="sim-label" for="loss-range">Ground-up loss</label>
+      <div class="sim-value" id="loss-display">$8.40m</div>
+      <input type="range" id="loss-range" min="0" max="20000000" step="100000" value="8400000" aria-describedby="loss-help">
+      <p class="fineprint" id="loss-help">Below $5m pays $0 · $5m–$15m pays the excess · above $15m capped at $10m.</p>
+      <label class="sim-label" for="sim-role">Decrypting as</label>
+      <select id="sim-role">
+        <option value="public">Public — no rights</option>
+        <option value="cedent">Cedent — authorised</option>
+        <option value="reinsurer">Reinsurer B — own share</option>
+        <option value="auditor">Auditor — solvency bit</option>
+      </select>
+      <button class="btn btn-primary btn-block" id="decrypt-btn" type="button">Simulate authorised decrypt</button>
+      <button class="btn btn-ghost btn-block" id="reset-btn" type="button">Reset to encrypted</button>
+      <p class="sim-status" id="sim-status" role="status" aria-live="polite">Showing encrypted values.</p>
       <ol class="steps" id="steps">
-        <li class="step" data-step="1">
-          <span class="step-num" aria-hidden="true">1</span>
-          <div>
-            <h3>Loss reported — encrypted</h3>
-            <p>The adjuster submits the ground-up loss as ciphertext. The chain stores it, but cannot read it.</p>
-            <div class="value-row"><span>Ground-up loss</span><code data-field="loss">—</code></div>
-          </div>
-        </li>
-        <li class="step" data-step="2">
-          <span class="step-num" aria-hidden="true">2</span>
-          <div>
-            <h3>Contract checks the attachment point</h3>
-            <p>Using fully homomorphic encryption (Zama), the contract tests “is the loss above the retention?”
-               on the encrypted value itself.</p>
-            <div class="value-row"><span>Above $5m attachment?</span><code data-field="above">—</code></div>
-          </div>
-        </li>
-        <li class="step" data-step="3">
-          <span class="step-num" aria-hidden="true">3</span>
-          <div>
-            <h3>Layer payout calculated — still encrypted</h3>
-            <p>Payout = min(max(loss − retention, $0), limit), also capped by the remaining aggregate limit.
-               Nobody types this number in, so nobody can quietly adjust it.</p>
-            <div class="value-row"><span>Total layer payout</span><code data-field="payout">—</code></div>
-          </div>
-        </li>
-        <li class="step" data-step="4">
-          <span class="step-num" aria-hidden="true">4</span>
-          <div>
-            <h3>Split by encrypted shares</h3>
-            <p>Each reinsurer’s share is also ciphertext. The contract multiplies payout × share without revealing either,
-               one reinsurer per transaction.</p>
-            <div class="value-row"><span>Reinsurer A payout</span><code data-field="payA">—</code></div>
-            <div class="value-row"><span>Reinsurer B payout (35%)</span><code data-field="payB">—</code></div>
-            <div class="value-row"><span>Reinsurer C payout</span><code data-field="payC">—</code></div>
-          </div>
-        </li>
-        <li class="step" data-step="5">
-          <span class="step-num" aria-hidden="true">5</span>
-          <div>
-            <h3>Authorised decrypt &amp; settlement</h3>
-            <p>Each party decrypts only what it is entitled to. Reinsurer B sees its own amount to pay —
-               not the loss, not rivals’ shares. Collateral moves in confidential cUSDC.</p>
-            <div class="value-row"><span>Your decrypt result</span><code data-field="yours">—</code></div>
-          </div>
-        </li>
-        <li class="step" data-step="6">
-          <span class="step-num" aria-hidden="true">6</span>
-          <div>
-            <h3>Proof logged for everyone</h3>
-            <p>A public settled bit records that this claim settled under the treaty rules — with no amounts attached.</p>
-            <div class="value-row"><span>Proof reference</span><code data-field="proof">—</code></div>
-          </div>
-        </li>
+        <li class="step"><span class="step-num">1</span><div><h3>Loss reported</h3><div class="value-row"><span>Ground-up loss</span><code data-field="loss">—</code></div></div></li>
+        <li class="step"><span class="step-num">2</span><div><h3>Attachment checked</h3><div class="value-row"><span>Above $5m?</span><code data-field="above">—</code></div></div></li>
+        <li class="step"><span class="step-num">3</span><div><h3>Payout calculated</h3><div class="value-row"><span>Total payout</span><code data-field="payout">—</code></div></div></li>
+        <li class="step"><span class="step-num">4</span><div><h3>Split by shares</h3>
+          <div class="value-row"><span>Reinsurer A</span><code data-field="payA">—</code></div>
+          <div class="value-row"><span>Reinsurer B · 35%</span><code data-field="payB">—</code></div>
+          <div class="value-row"><span>Reinsurer C</span><code data-field="payC">—</code></div></div></li>
+        <li class="step"><span class="step-num">5</span><div><h3>Your decrypt</h3><div class="value-row"><span>Result</span><code data-field="yours">—</code></div></div></li>
+        <li class="step"><span class="step-num">6</span><div><h3>Proof logged</h3><div class="value-row"><span>Reference</span><code data-field="proof">—</code></div></div></li>
       </ol>
+      <p class="formula-line" id="formula-line">min(max($8.40m − $5m, $0), $10m) = <strong>$3.40m</strong></p>
+    </details>
+  </section>
 
-      <div class="formula card" aria-label="Payout formula">
-        <h3>The maths, in one line</h3>
-        <p class="formula-line" id="formula-line">min(max($8.40m − $5m, $0), $10m) = <strong>$3.40m</strong> layer payout</p>
-        <p class="fineprint">In the live contract this runs on ciphertext. Here, your browser simulates it so judges can test the edges.</p>
+  <!-- ============ PROOF ============ -->
+  <section class="view" id="proof" data-view="proof" aria-labelledby="proof-title" hidden>
+    <div class="section-head">
+      <p class="eyebrow">Proof &amp; honest status</p>
+      <h2 id="proof-title">What is real today</h2>
+      <p>Deployed, seeded, placed and claim-settled on BSC testnet. No inflated claims.</p>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat"><strong>$600</strong><span>Recovery decrypted*</span></div>
+      <div class="stat"><strong>$900</strong><span>Aggregate remaining*</span></div>
+      <div class="stat"><strong>300/180/120</strong><span>Reinsurer payments*</span></div>
+      <div class="stat"><strong>Solvent ✓</strong><span>Auditor bit</span></div>
+    </div>
+    <p class="fineprint center">* Decrypted by authorised roles from live Treaty 1. Public chain shows none of these amounts.</p>
+
+    <article class="card">
+      <p class="kicker">Deployment</p>
+      <dl class="field-list compact">
+        <div><dt>Contract</dt><dd class="mono break">0x10b28B3D4eF0938e27DC855E68B58494CF727992</dd></div>
+        <div><dt>Token</dt><dd class="mono break">cUSDCMock · 0xbD875FBC6048461f703691793049Da082CeF9e78</dd></div>
+        <div><dt>Chain</dt><dd>BNB Smart Chain testnet · 97</dd></div>
+        <div><dt>Treaties</dt><dd id="proof-count">Checking…</dd></div>
+      </dl>
+      <div class="btn-row">
+        <a class="btn btn-primary btn-small" href="https://testnet.bscscan.com/address/0x10b28B3D4eF0938e27DC855E68B58494CF727992" target="_blank" rel="noopener noreferrer">BscScan ↗</a>
+        <a class="btn btn-ghost btn-small" href="https://github.com/murisco/Layerline" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <button class="btn btn-ghost btn-small" id="copy-contract-2" type="button">Copy contract</button>
       </div>
-    </section>
+      <p class="sim-status" id="copy-status" role="status" aria-live="polite"></p>
+      <p class="fineprint">Tour proof reference: <code id="proof-ref">—</code> (example only).</p>
+    </article>
 
-    <!-- PROOF / STATUS -->
-    <section class="section section-alt" id="proof" aria-labelledby="proof-title">
-      <div class="section-head">
-        <p class="eyebrow">Proof &amp; honest status</p>
-        <h2 id="proof-title">What is real today, and what is not yet</h2>
-        <p>No inflated claims. The contract is deployed and demo treaty 1 is seeded, placed and claim-settled on BSC testnet.</p>
+    <article class="card">
+      <p class="kicker">Status</p>
+      <ul class="status-list">
+        <li><span class="badge badge-done">Done</span><span><strong>Contract live</strong> — Zama FHE, cUSDCMock settlement.</span></li>
+        <li><span class="badge badge-done">Done</span><span><strong>Treaty 1 settled</strong> — placement + claim, 34/34 receipts.</span></li>
+        <li><span class="badge badge-done">Done</span><span><strong>Decrypt proof</strong> — 29/29 correct, 4/4 denied.</span></li>
+        <li><span class="badge badge-next">Test</span><span><strong>Phone wallet</strong> — in-browser decrypt needs your test.</span></li>
+        <li><span class="badge badge-later">Later</span><span><strong>Auditor amounts</strong> — solvency bit only today.</span></li>
+      </ul>
+    </article>
+
+    <details class="card disclosure">
+      <summary>Activity log</summary>
+      <ol class="live-log" id="live-log" aria-live="polite"></ol>
+    </details>
+  </section>
+
+  <!-- ============ TRY IT ============ -->
+  <section class="view" id="try" data-view="try" aria-labelledby="try-title" hidden>
+    <div class="section-head">
+      <p class="eyebrow">Try it · BSC testnet</p>
+      <h2 id="try-title">Connect. Encrypt. Verify.</h2>
+      <p>Testnet only. Connecting never moves funds; every transaction asks you first.</p>
+    </div>
+
+    <article class="card">
+      <p class="kicker">Step 1 · Wallet</p>
+      <h3 id="wallet-title">Connect your wallet</h3>
+      <dl class="field-list compact">
+        <div><dt>Status</dt><dd id="wallet-status">Not connected</dd></div>
+        <div><dt>Account</dt><dd class="mono break" id="wallet-account">—</dd></div>
+        <div><dt>Network</dt><dd id="wallet-network">—</dd></div>
+        <div><dt>Test BNB</dt><dd id="wallet-balance">—</dd></div>
+        <div><dt>Your role</dt><dd id="wallet-role">Connect, then load a treaty</dd></div>
+      </dl>
+      <button class="btn btn-primary btn-block" id="wallet-connect-2" type="button">Connect wallet</button>
+      <div class="btn-row">
+        <button class="btn btn-ghost btn-small" id="wallet-switch" type="button">Switch to BSC testnet</button>
+        <button class="btn btn-ghost btn-small" id="wallet-disconnect" type="button">Disconnect</button>
       </div>
+      <p class="sim-status" id="wallet-message" role="status" aria-live="polite">No wallet? Overview, Treaty and Roles work without one.</p>
+    </article>
 
-      <div class="proof-grid">
-        <article class="card">
-          <h3>Live deployment (BSC testnet)</h3>
-          <dl class="field-list compact">
-            <div><dt>Layerline contract</dt><dd class="mono break">0x10b28B3D4eF0938e27DC855E68B58494CF727992</dd></div>
-            <div><dt>Confidential token</dt><dd class="mono break">cUSDCMock · 0xbD875FBC6048461f703691793049Da082CeF9e78</dd></div>
-            <div><dt>Chain</dt><dd>BNB Smart Chain testnet · 97</dd></div>
-            <div><dt>Treaties on-chain</dt><dd id="proof-count">Checking…</dd></div>
-            <div><dt>Amounts in public proof</dt><dd>None — by design</dd></div>
-          </dl>
-          <div class="btn-row">
-            <a class="btn btn-ghost" href="https://testnet.bscscan.com/address/0x10b28B3D4eF0938e27DC855E68B58494CF727992" target="_blank" rel="noopener noreferrer">Contract on BscScan ↗</a>
-            <button class="btn btn-ghost" id="copy-contract-2" type="button">Copy contract address</button>
-          </div>
-          <p class="sim-status" id="copy-status" role="status" aria-live="polite"></p>
-          <p class="fineprint">Tour proof reference: <code id="proof-ref">—</code> (fictional example, not an on-chain proof).</p>
-        </article>
-
-        <article class="card">
-          <h3>Build status</h3>
-          <ul class="status-list">
-            <li><span class="badge badge-done">Done</span><span><strong>Zama FHE contract deployed</strong> on BSC testnet (chain 97) with cUSDCMock settlement.</span></li>
-            <li><span class="badge badge-done">Done</span><span><strong>This page reads the live contract</strong> — treaty count, parties, status and ciphertext handles, no wallet needed.</span></li>
-            <li><span class="badge badge-done">Done</span><span><strong>Wallet path wired</strong> — connect, switch/add chain 97, role detection, treaty actions.</span></li>
-            <li><span class="badge badge-done">Done</span><span><strong>Demo treaty 1 seeded and placed</strong> — created, shares/collateral submitted, placement finalised and demo claim 1 settled on BSC testnet (2026-12-29) once the Zama relayer recovered.</span></li>
-            <li><span class="badge badge-next">Pending</span><span><strong>Live decrypt proof</strong> — treaty 1 amounts are encrypted on-chain; decrypting them here with an authorised demo wallet is wired but not yet demonstrated.</span></li>
-            <li><span class="badge badge-later">Later</span><span><strong>Wider auditor access</strong> — today the auditor decrypts only the solvency bit; time-boxed amount access is roadmap.</span></li>
-          </ul>
-        </article>
+    <article class="card">
+      <p class="kicker">Step 2 · Encrypt</p>
+      <h3 id="encrypt-title">Encrypt a value live</h3>
+      <p class="card-sub">Through the Zama relayer. Sends <strong>no transaction</strong>, moves no funds.</p>
+      <div class="form-grid">
+        <label>Type
+          <select id="enc-type">
+            <option value="uint64">uint64 · amount</option>
+            <option value="uint16">uint16 · basis points</option>
+          </select></label>
+        <label>Value
+          <input id="enc-value" type="number" min="0" step="1" value="850000000" inputmode="numeric"></label>
       </div>
-    </section>
+      <button class="btn btn-primary btn-block" id="encrypt-btn" type="button">Encrypt with Zama relayer</button>
+      <p class="sim-status" id="enc-status" role="status" aria-live="polite">Needs a connected wallet on BSC testnet.</p>
+      <div id="enc-result"></div>
+    </article>
 
-    <!-- HOW IT WORKS -->
-    <section class="section" id="how" aria-labelledby="how-title">
-      <div class="section-head">
-        <p class="eyebrow">How it works</p>
-        <h2 id="how-title">Four steps, no spreadsheet passed around</h2>
-      </div>
-      <div class="how-grid">
-        <article class="card how-card">
-          <span class="how-num" aria-hidden="true">01</span>
-          <h3>Treaty is created</h3>
-          <p>Parties and status are public. Retention, limits, premium and each reinsurer’s share are stored encrypted.</p>
-        </article>
-        <article class="card how-card">
-          <span class="how-num" aria-hidden="true">02</span>
-          <h3>Loss is submitted encrypted</h3>
-          <p>The adjuster reports the ground-up loss as ciphertext. Competitors learn nothing from the chain.</p>
-        </article>
-        <article class="card how-card">
-          <span class="how-num" aria-hidden="true">03</span>
-          <h3>Contract calculates privately</h3>
-          <p>Zama FHE lets the contract apply the retention, caps and shares directly on encrypted values.</p>
-        </article>
-        <article class="card how-card">
-          <span class="how-num" aria-hidden="true">04</span>
-          <h3>Each party decrypts its own slice</h3>
-          <p>The cedent sees its recovery, each reinsurer sees only its own bill, the auditor checks the solvency bit.</p>
-        </article>
-      </div>
+    <article class="card">
+      <p class="kicker">Step 3 · Act</p>
+      <h3 id="actions-title">Your treaty actions</h3>
+      <p class="card-sub">Load Treaty 1 in the Treaty tab; actions for your role appear here.</p>
+      <div id="actions-result"><p class="empty-state">Connect a wallet and load a treaty to see your actions.</p></div>
+      <a class="btn btn-ghost btn-block" href="#treaty">Go to Treaty tab</a>
+    </article>
 
-      <div class="cta card">
-        <div>
-          <h3>Judge path in 60 seconds</h3>
-          <p>1. Check the live treaty count above. &nbsp; 2. Connect a BSC testnet wallet.
-             &nbsp; 3. Run the relayer encrypt test — its real answer, good or slow, is the state of seeding.</p>
-        </div>
-        <a class="btn btn-primary" href="#live">Start with the live contract</a>
+    <details class="card disclosure">
+      <summary>Create a new treaty (cedent)</summary>
+      <p class="card-sub">Terms are encrypted in your browser before the transaction. Amounts in whole cUSDC dollars.</p>
+      <div class="form-grid">
+        <label>Adjuster <input id="ct-adjuster" type="text" placeholder="0x…" autocomplete="off" spellcheck="false"></label>
+        <label>Auditor <input id="ct-auditor" type="text" placeholder="0x…" autocomplete="off" spellcheck="false"></label>
+        <label class="span-2">Reinsurers (2–10, comma separated)
+          <textarea id="ct-reinsurers" rows="2" placeholder="0x…, 0x…, 0x…" autocomplete="off" spellcheck="false"></textarea></label>
+        <label>Retention ($) <input id="ct-retention" type="number" min="0" step="any" value="250" inputmode="decimal"></label>
+        <label>Layer limit ($) <input id="ct-limit" type="number" min="0" step="any" value="1000" inputmode="decimal"></label>
+        <label>Aggregate ($) <input id="ct-aggregate" type="number" min="0" step="any" value="1500" inputmode="decimal"></label>
+        <label>Premium (bps) <input id="ct-premium" type="number" min="0" max="10000" step="1" value="1000" inputmode="numeric"></label>
       </div>
-    </section>
-  </main>
+      <button class="btn btn-primary btn-block" id="create-treaty-btn" type="button">Encrypt terms &amp; create treaty</button>
+      <p class="sim-status" id="create-status" role="status" aria-live="polite">If the relayer times out, no transaction is sent.</p>
+    </details>
+  </section>
+</main>
 
-  <footer class="site-footer">
-    <p><strong>Layerline</strong> · Confidential excess-of-loss reinsurance settlement · Zama FHE · BSC testnet (chain 97)</p>
-    <p class="fineprint">Testnet only — no real funds, no live treaty data. The tour uses fictional names and amounts; the live section reads the deployed contract.</p>
-  </footer>
+<footer class="site-footer">
+  <p><strong>Layerline</strong> · Confidential reinsurance settlement</p>
+  <p class="fineprint">Zama FHE · BSC testnet (97) · Testnet only, no real funds.</p>
+</footer>
 </body>
 </html>

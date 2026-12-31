@@ -91,7 +91,7 @@
       <ol class="judge-steps">
         <li><strong>See proof</strong><span>Treaty 1, settled on-chain.</span></li>
         <li><strong>Switch roles</strong><span>Watch numbers disappear.</span></li>
-        <li><strong>Connect wallet</strong><span>Encrypt a value live.</span></li>
+        <li><strong>Connect wallet</strong><span>Encrypt a claim amount.</span></li>
       </ol>
       <a class="btn btn-primary btn-block" href="#roles">Start: switch roles →</a>
     </article>
@@ -303,18 +303,13 @@
 
     <article class="card">
       <p class="kicker">Step 2 · Encrypt</p>
-      <h3 id="encrypt-title">Encrypt a value live</h3>
-      <p class="card-sub">Through the Zama relayer. Sends <strong>no transaction</strong>, moves no funds.</p>
+      <h3 id="encrypt-title">Encrypt a claim amount</h3>
+      <p class="card-sub">This hides the amount before it is used on-chain. It sends <strong>no transaction</strong> and moves no funds.</p>
       <div class="form-grid">
-        <label>Type
-          <select id="enc-type">
-            <option value="uint64">uint64 · amount</option>
-            <option value="uint16">uint16 · basis points</option>
-          </select></label>
-        <label>Value
-          <input id="enc-value" type="number" min="0" step="1" value="850000000" inputmode="numeric"></label>
+        <label class="span-2">Claim amount ($)
+          <input id="enc-value" type="number" min="0" step="any" value="850" inputmode="decimal"></label>
       </div>
-      <button class="btn btn-primary btn-block" id="encrypt-btn" type="button">Encrypt with Zama relayer</button>
+      <button class="btn btn-primary btn-block" id="encrypt-btn" type="button">Encrypt claim amount</button>
       <p class="sim-status" id="enc-status" role="status" aria-live="polite">Needs a connected wallet on BSC testnet.</p>
       <div id="enc-result"></div>
     </article>

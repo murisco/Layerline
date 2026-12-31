@@ -90,6 +90,8 @@ function log(message, kind = "info") {
 function friendlyError(err) {
   const raw = (err && (err.shortMessage || err.message)) || String(err || "Unknown error");
   if (/user rejected|denied|4001/i.test(raw)) return "You rejected the request in your wallet. Nothing was sent.";
+  if (/WebAssembly|wasm-unsafe-eval|Content Security Policy|unsafe-eval/i.test(raw))
+    return "Secure encryption could not start in this browser. Nothing was sent. Please refresh the page and try again.";
   if (/timeout|timed out|HeadersTimeout/i.test(raw))
     return "The Zama relayer did not answer in time (input-proof / decrypt queue). This is the known testnet blocker — no transaction was sent. Try again later.";
   if (/Failed to fetch|NetworkError|fetch failed|Load failed/i.test(raw))
@@ -539,7 +541,7 @@ async function loadClaim() {
 let zamaModules = null;
 async function loadZama(statusEl) {
   if (zamaModules) return zamaModules;
-  if (statusEl) statusEl.textContent = "Loading Zama SDK + viem from CDN (first time only)…";
+  if (statusEl) statusEl.textContent = "Preparing secure encryption…";
   try {
     let mods;
     try {
@@ -552,7 +554,7 @@ async function loadZama(statusEl) {
     } catch (primaryErr) {
       /* Import-map CDN failed (offline, blocked, or version not mirrored):
          try the same pinned versions from a second CDN before giving up. */
-      if (statusEl) statusEl.textContent = "First CDN did not answer — trying the backup CDN for the Zama SDK…";
+      if (statusEl) statusEl.textContent = "Still preparing secure encryption…";
       mods = await Promise.all([
         import("https://esm.sh/viem@2.58.15"),
         import("https://esm.sh/viem@2.58.15/chains"),
@@ -565,8 +567,7 @@ async function loadZama(statusEl) {
     return zamaModules;
   } catch (err) {
     throw new Error(
-      "Could not load the Zama SDK from the CDN (" + friendlyError(err) +
-      "). Contract reads and the tour still work; encrypt/decrypt needs that download. Check your connection and retry."
+      "Secure encryption could not load. Check your connection, refresh the page, and try again. Nothing was sent."
     );
   }
 }
@@ -601,14 +602,14 @@ const relayerOptions = (onProgress) => ({
   fetchRetryDelayInMilliseconds: 10_000,
   onProgress: (p) => {
     if (onProgress)
-      onProgress(`Zama relayer: ${p.operation || "request"} ${p.type || ""}${p.jobId ? " · job " + p.jobId : ""} — still working, this can take minutes on testnet.`);
+      onProgress("Secure encryption is still working. This can take a little while on testnet.");
   },
 });
 
 async function encryptValue(type, value, statusEl) {
   requireWallet("encryption");
   const client = await freshFhevmClient();
-  if (statusEl) statusEl.textContent = "Encrypting " + type + " via the Zama relayer (input-proof). This can take seconds to minutes — pending is not failure.";
+  if (statusEl) statusEl.textContent = "Encrypting securely with Zama. This can take seconds to minutes — please keep this page open.";
   const result = await client.encryptValue({
     value: { type, value },
     contractAddress: CONFIG.layerline,
@@ -938,26 +939,24 @@ async function encryptTest() {
   const btn = $("encrypt-btn");
   btn.disabled = true;
   try {
-    requireWallet("the encrypt test");
-    const type = $("enc-type").value;
-    const raw = $("enc-value").value;
-    const value = type === "uint16" ? Number(raw) : BigInt(raw || "0");
-    if (type === "uint16" && (!Number.isInteger(value) || value < 0 || value > 65535))
-      throw new Error("uint16 value must be 0–65535.");
-    if (type === "uint64" && value < 0n) throw new Error("Value cannot be negative.");
+    requireWallet("encrypting the claim amount");
+    const dollars = Number($("enc-value").value);
+    if (!Number.isFinite(dollars) || dollars < 0)
+      throw new Error("Enter a claim amount of $0 or more.");
     const started = Date.now();
-    const enc = await encryptValue(type, value, statusEl);
+    await encryptValue("uint64", dollarsToBase(dollars), statusEl);
     const secs = ((Date.now() - started) / 1000).toFixed(1);
-    statusEl.textContent = "Encrypted ✓ in " + secs + "s. No transaction was sent — this handle + proof is what a treaty action would submit.";
+    const shown = dollars.toLocaleString("en-US", { maximumFractionDigits: 6 });
+    statusEl.textContent = "Encrypted ✓ Your $" + shown + " claim amount is now hidden. No transaction was sent and no funds moved.";
     $("enc-result").innerHTML =
       `<dl class="field-list compact">
-         <div><dt>Handle</dt><dd class="mono break">${esc(enc.handle)}</dd></div>
-         <div><dt>Input proof</dt><dd class="mono break">${esc(String(enc.proof).slice(0, 66))}… (${(String(enc.proof).length - 2) / 2} bytes)</dd></div>
+         <div><dt>Claim amount</dt><dd>$${esc(shown)}</dd></div>
+         <div><dt>Result</dt><dd>Encrypted and ready to use privately</dd></div>
        </dl>`;
-    log("Relayer encrypt test succeeded (" + type + ", " + secs + "s).");
+    log("Claim amount encrypted successfully (" + secs + "s).");
   } catch (err) {
     statusEl.textContent = friendlyError(err);
-    log("Relayer encrypt test failed: " + esc(friendlyError(err)), "error");
+    log("Claim amount encryption failed: " + esc(friendlyError(err)), "error");
   } finally {
     btn.disabled = false;
   }

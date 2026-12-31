@@ -26,112 +26,112 @@ function fakeCipher(label, value) {
     h2 = Math.imul(h2 + s.charCodeAt(i) * (i + 7), 0x85ebca6b) >>> 0;
   }
   const hex = (h1.toString(16).padStart(8, "0") + h2.toString(16).padStart(8, "0")).slice(0, 12);
-  return "🔒 euint64·0x" + hex + "…";
+  return "🔒 hidden value · 0x" + hex + "…";
 }
 
 const proofRefFor = (loss) =>
   "LL-PROOF-0042-" + fakeCipher("proof", loss).replace(/[^0-9a-f]/g, "").slice(0, 8).toUpperCase();
 
 /* ---------- Role switcher ---------- */
-const LOCKED = "🔒 encrypted";
+const LOCKED = "🔒 hidden";
 const ROLES = {
   public: {
     kicker: "Anyone with the link",
     name: "Public view",
-    badge: "No decrypt rights",
+    badge: "Cannot open amounts",
     summary:
-      "The public can confirm this treaty exists, what layer it covers, and that a claim settled — and nothing about the money.",
+      "The public can confirm this protection agreement exists and that a claim was paid — and nothing about the money.",
     fields: [
-      ["Treaty / layer", "$10m xs $5m · Active", ""],
-      ["Ground-up loss", LOCKED, "locked"],
-      ["Total layer payout", LOCKED, "locked"],
-      ["Panel shares", LOCKED, "locked"],
-      ["Premium", LOCKED, "locked"],
-      ["Settlement proof", "CLM-0042 · settled ✓", "open"],
+      ["Protection agreement", "Treaty / layer", "Helper companies pay up to $10m after insurance pays first $5m · Active", ""],
+      ["Total claim amount", "Ground-up loss", LOCKED, "locked"],
+      ["Total paid back", "Total layer payout", LOCKED, "locked"],
+      ["Helper companies’ shares", "Panel shares", LOCKED, "locked"],
+      ["Extra premium", "Reinstatement premium", LOCKED, "locked"],
+      ["Proof claim was paid", "Settlement proof", "CLM-0042 · paid ✓", "open"],
     ],
-    footnote: "Competitors watching the chain learn that Layerline settled a claim. They do not learn its size.",
+    footnote: "Competitors watching the public record learn that Layerline paid a claim. They do not learn its size.",
     insightTitle: "What the public can still check",
     insight: [
-      "The treaty and its layer are real and active",
-      "A settlement happened, and when",
-      "The rules applied were $10m xs $5m",
+      "The protection agreement is real and active",
+      "A claim payment happened, and when",
+      "The rule was: insurance pays first $5m, helpers pay up to $10m more",
       "No amounts were published to prove it",
     ],
     callout: "transparency about the process, privacy about the numbers.",
   },
   cedent: {
-    kicker: "Northgate Insurance (seeded)",
-    name: "Cedent view",
-    badge: "Authorised · own treaty",
+    kicker: "Northgate Insurance (example)",
+    name: "Insurance company view",
+    badge: "Can open its own numbers · Cedent",
     summary:
-      "The insurer that bought the cover sees its own loss and its total recovery. It does not need — and does not get — each reinsurer’s private share.",
+      "The insurance company that bought protection sees its own claim and total money paid back. It does not get each helper company’s private share.",
     fields: [
-      ["Treaty / layer", "$10m xs $5m · Active", ""],
-      ["Ground-up loss", "$8.4m", "open"],
-      ["Total recovery", "$3.4m", "open"],
-      ["Premium paid", money(PREMIUM), "open"],
-      ["Individual panel shares", LOCKED, "locked"],
-      ["Settlement proof", "CLM-0042 · settled ✓", "open"],
+      ["Protection agreement", "Treaty / layer", "Helpers pay up to $10m after insurance pays first $5m · Active", ""],
+      ["Total claim amount", "Ground-up loss", "$8.4m", "open"],
+      ["Total paid back", "Total recovery", "$3.4m", "open"],
+      ["Extra premium paid", "Reinstatement premium", money(PREMIUM), "open"],
+      ["Each helper company’s share", "Individual panel shares", LOCKED, "locked"],
+      ["Proof claim was paid", "Settlement proof", "CLM-0042 · paid ✓", "open"],
     ],
-    footnote: "Northgate keeps the first $5m, recovers the next $3.4m, and its wider book stays off-chain and private.",
-    insightTitle: "What the cedent gains",
+    footnote: "Northgate pays the first $5m itself, gets the next $3.4m back, and its wider business stays private.",
+    insightTitle: "What the insurance company gains",
     insight: [
-      "A recovery calculated by contract, not negotiated by spreadsheet",
-      "Its loss size is never published to the market",
-      "No need to disclose its book to the whole panel",
-      "An auditor-ready proof if regulators ask",
+      "Money paid back is calculated by the program, not argued over in a spreadsheet",
+      "Its claim size is never published to competitors",
+      "No need to show its whole business to every helper company",
+      "Proof ready if the money checker or regulator asks",
     ],
-    callout: "the cedent proves the claim without broadcasting it.",
+    callout: "the insurance company proves the claim without broadcasting it.",
   },
   reinsurer: {
-    kicker: "One of three on the panel",
-    name: "Reinsurer B view",
-    badge: "Authorised · own share only",
+    kicker: "One of three helper companies",
+    name: "Helper company B view",
+    badge: "Can open its own share only · Reinsurer B",
     summary:
-      "Reinsurer B sees exactly what it must pay and its own share — not the cedent’s loss, not the total payout, and not what A or C are paying.",
+      "Helper company B sees exactly what it must pay and its own share — not the insurance company’s claim, not the total paid back, and not what A or C are paying.",
     fields: [
-      ["Treaty / layer", "$10m xs $5m · Active", ""],
-      ["Ground-up loss", LOCKED, "locked"],
-      ["Total layer payout", LOCKED, "locked"],
-      ["My share", "35%", "open"],
-      ["My payout", "$1.19m", "open"],
-      ["My premium share", money(PREMIUM * SHARES.B), "open"],
-      ["A’s and C’s shares / payouts", LOCKED, "locked"],
+      ["Protection agreement", "Treaty / layer", "Helpers pay up to $10m after insurance pays first $5m · Active", ""],
+      ["Total claim amount", "Ground-up loss", LOCKED, "locked"],
+      ["Total paid back", "Total layer payout", LOCKED, "locked"],
+      ["My share", "Reinsurer share", "35%", "open"],
+      ["My payment", "My payout", "$1.19m", "open"],
+      ["My extra-premium share", "Reinstatement premium share", money(PREMIUM * SHARES.B), "open"],
+      ["A’s and C’s shares / payments", "Other panel shares", LOCKED, "locked"],
     ],
-    footnote: "B trusts the $1.19m because the contract calculated it from encrypted inputs under public rules — not because it saw everyone’s numbers.",
-    insightTitle: "What Reinsurer B gains",
+    footnote: "B can trust the $1.19m because the program calculated it from hidden numbers under public rules — not because it saw everyone’s numbers.",
+    insightTitle: "What helper company B gains",
     insight: [
-      "Its bill, with proof the maths followed the treaty",
+      "Its bill, with proof the maths followed the agreement",
       "No exposure of its pricing or share to rivals",
-      "No access to the cedent’s sensitive loss data",
-      "A clean audit trail for its own regulators",
+      "No access to the insurance company’s sensitive claim data",
+      "A clean record for its own regulators",
     ],
-    callout: "each reinsurer sees its own slice — and only its own slice.",
+    callout: "each helper company sees its own slice — and only its own slice.",
   },
   auditor: {
-    kicker: "Regulator / external auditor",
-    name: "Auditor view",
-    badge: "Solvency bit only",
+    kicker: "Regulator / outside money checker",
+    name: "Money checker view",
+    badge: "Yes/no answer only · Auditor · solvency bit",
     summary:
-      "In the deployed contract the auditor decrypts one compliance bit — is collateral enough to cover the remaining limit? — not the amounts. Wider time-boxed amount access is a roadmap item, not a claim about today.",
+      "The money checker can open one yes/no answer — is enough money locked up to cover what is left? — not the amounts. Wider temporary access is a future idea, not a claim about today.",
     fields: [
-      ["Treaty / layer", "$10m xs $5m · Active", ""],
-      ["Solvency bit", "✓ Solvent (simulated)", "open"],
-      ["Ground-up loss", LOCKED, "locked"],
-      ["Total layer payout", LOCKED, "locked"],
-      ["Panel shares / payouts", LOCKED, "locked"],
-      ["Premium", LOCKED, "locked"],
-      ["Settlement proof", "CLM-0042 · settled ✓", "open"],
+      ["Protection agreement", "Treaty / layer", "Helpers pay up to $10m after insurance pays first $5m · Active", ""],
+      ["Enough money locked up?", "Solvency bit", "✓ Yes (practice example)", "open"],
+      ["Total claim amount", "Ground-up loss", LOCKED, "locked"],
+      ["Total paid back", "Total layer payout", LOCKED, "locked"],
+      ["Helper shares / payments", "Panel shares / payouts", LOCKED, "locked"],
+      ["Extra premium", "Reinstatement premium", LOCKED, "locked"],
+      ["Proof claim was paid", "Settlement proof", "CLM-0042 · paid ✓", "open"],
     ],
-    footnote: "Privacy here does not mean secrecy from oversight. It means oversight checks solvency without collecting everyone’s numbers.",
-    insightTitle: "What the auditor gains",
+    footnote: "Privacy here does not mean hiding from oversight. It means oversight can check there is enough money without collecting everyone’s numbers.",
+    insightTitle: "What the money checker gains",
     insight: [
-      "A yes/no solvency answer from encrypted collateral",
-      "No standing window into treaty amounts",
-      "Public placement and settled bits to cross-check",
-      "Roadmap: scoped, time-boxed amount access",
+      "A yes/no answer about locked-up money, without seeing amounts",
+      "No permanent window into agreement amounts",
+      "Public active/paid yes-no records to cross-check",
+      "Future: limited, temporary amount access",
     ],
-    callout: "confidential by default, auditable on purpose.",
+    callout: "private by default, checkable on purpose.",
   },
 };
 
@@ -160,11 +160,17 @@ function setRole(role, focusTab = false) {
 
   const list = document.getElementById("field-list");
   list.replaceChildren(
-    ...data.fields.map(([label, value, cls]) => {
+    ...data.fields.map(([label, tech, value, cls]) => {
       const row = document.createElement("div");
       const dt = document.createElement("dt");
       const dd = document.createElement("dd");
-      dt.textContent = label;
+      const plain = document.createElement("span");
+      plain.className = "plain-label";
+      plain.textContent = label;
+      const small = document.createElement("span");
+      small.className = "tech-label";
+      small.textContent = tech;
+      dt.append(plain, small);
       dd.textContent = value;
       if (cls) dd.className = cls;
       row.append(dt, dd);
@@ -224,15 +230,15 @@ function plainValues(loss) {
   const role = simRoleSelect.value;
   const yours =
     role === "cedent"
-      ? "Recovery " + money(payout)
+      ? "Money paid back " + money(payout)
       : role === "reinsurer"
         ? "You pay " + money(payout * SHARES.B)
         : role === "auditor"
-          ? "Solvency bit: ✓ solvent (simulated)"
-          : "Nothing — no rights";
+          ? "Enough money locked up? ✓ Yes (practice example)"
+          : "Nothing — cannot open amounts";
   return {
     loss: money(loss),
-    above: loss > ATTACHMENT ? "Yes — layer triggered" : "No — within retention",
+    above: loss > ATTACHMENT ? "Yes — helper companies pay the extra" : "No — insurance company pays it all",
     payout: money(payout),
     payA: money(payout * SHARES.A),
     payB: money(payout * SHARES.B),
@@ -250,9 +256,9 @@ function renderSimulation(message) {
 
   document.getElementById("loss-display").textContent = money(loss);
   document.getElementById("formula-line").innerHTML =
-    "min(max(" + money(loss) + " − $5m, $0), $10m) = <strong>" +
-    money(payout) + "</strong> layer payout" +
-    (loss > ATTACHMENT + LIMIT ? " (capped)" : loss <= ATTACHMENT ? " (retention absorbs it)" : "");
+    "Claim " + money(loss) + " − insurance pays first $5m = <strong>" +
+    money(payout) + "</strong> paid back by helper companies" +
+    (loss > ATTACHMENT + LIMIT ? " (maximum reached)" : loss <= ATTACHMENT ? " (insurance pays it all)" : "");
 
   document.querySelectorAll("[data-field]").forEach((el) => {
     const field = el.dataset.field;
@@ -265,7 +271,7 @@ function renderSimulation(message) {
       el.textContent = "🔓 " + plain[field];
       el.className = "open";
     } else if (decrypted && role !== "public") {
-      el.textContent = fakeCipher(field, loss) + " · not yours to decrypt";
+      el.textContent = fakeCipher(field, loss) + " · not yours to open";
       el.className = "locked";
     } else {
       el.textContent = fakeCipher(field, loss);
@@ -279,13 +285,13 @@ function renderSimulation(message) {
 
 lossRange.addEventListener("input", () => {
   decrypted = false;
-  renderSimulation("Loss changed — values are encrypted again. Simulate decrypt to reveal what your role may see.");
+  renderSimulation("Claim amount changed — numbers are hidden again. Tap “Show what I can see”.");
 });
 
 simRoleSelect.addEventListener("change", () => {
   decrypted = false;
   setRole(simRoleSelect.value);
-  renderSimulation("Viewpoint changed. Showing encrypted values — nothing decrypted yet.");
+  renderSimulation("Viewpoint changed. Numbers are hidden — nothing opened yet.");
 });
 
 document.getElementById("decrypt-btn").addEventListener("click", () => {
@@ -293,20 +299,20 @@ document.getElementById("decrypt-btn").addEventListener("click", () => {
   decrypted = true;
   const messages = {
     public:
-      "Decrypt denied in this simulation: the public has no decrypt rights. The proof stays visible; the amounts do not.",
+      "Blocked in this practice example: the public cannot open amounts. The proof stays visible; the amounts do not.",
     cedent:
-      "Simulated decrypt complete: as cedent you see the loss and your total recovery — not individual panel shares.",
+      "Practice result: as the insurance company, you see the claim and total money paid back — not each helper company’s share.",
     reinsurer:
-      "Simulated decrypt complete: as Reinsurer B you see only your own payout. Loss, total and rivals’ shares stay encrypted.",
+      "Practice result: as helper company B, you see only your own payment. Claim, total and rivals’ shares stay hidden.",
     auditor:
-      "Simulated decrypt complete: as auditor you see the solvency bit only. Amounts stay encrypted — that matches the deployed contract.",
+      "Practice result: as the money checker, you see only the yes/no answer. Amounts stay hidden — that matches the live program.",
   };
   renderSimulation(messages[role]);
 });
 
 document.getElementById("reset-btn").addEventListener("click", () => {
   decrypted = false;
-  renderSimulation("Reset. Showing encrypted values. Nothing has been decrypted.");
+  renderSimulation("Reset. Numbers are hidden. Nothing has been opened.");
 });
 
 /* Contract-address copy is wired in live.js. */

@@ -258,3 +258,15 @@ input[type="range"]{width:100%;accent-color:var(--teal);height:34px;cursor:point
   html{scroll-behavior:auto}
   .view{animation:none}
 }
+
+/* Plain-English labels: plain wording first, technical term small underneath. */
+.plain-label{display:block;line-height:1.25}
+.tech-label{display:block;color:var(--muted);font-size:.72rem;font-weight:650;line-height:1.25;margin-top:1px}
+.tech-inline{font-size:.78em;font-weight:650;opacity:.72;white-space:normal}
+.tech-heading{display:block;color:var(--muted);font-size:.78rem;font-weight:650;letter-spacing:0;margin-top:2px}
+.stat span small,.matrix th small,.value-row span small,.fact-grid dt small,.field-list dt small{display:block;font-size:.72rem;font-weight:650;opacity:.72;margin-top:1px}
+.role-switcher button .tech-label{color:inherit;opacity:.68}
+.tower-row small{display:block;font-size:.72rem;font-weight:650;opacity:.78;margin-top:1px}
+.handle-meta .tech-label{font-size:.72rem}
+.action-block h4 .tech-label{font-size:.72rem}
+.btn .tech-inline{font-size:.72em}

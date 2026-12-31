@@ -97,7 +97,11 @@ function friendlyError(err) {
   if (/Failed to fetch|NetworkError|fetch failed|Load failed/i.test(raw))
     return "Network request failed. Check your connection and try again — nothing was sent.";
   if (/TreatyNotFound/i.test(raw)) return "That treaty does not exist on-chain yet.";
-  return raw.split("\n").slice(0, 3).join(" ");
+  /* Only show messages written for people. Browser/library errors can contain
+     code details, so replace anything unrecognised with a plain message. */
+  if (/^(Connect your wallet|Wrong network|Enter |Add |Adjuster|Auditor|Reinsurer|You \(the cedent\)|Reinstatement|Secure encryption|No injected wallet|Load a treaty|Unknown action)/.test(raw))
+    return raw;
+  return "Something went wrong. Nothing was sent. Please refresh the page and try again.";
 }
 
 /* ---------------- ABI codec (subset we need) ---------------- */
@@ -938,6 +942,7 @@ async function encryptTest() {
   const statusEl = $("enc-status");
   const btn = $("encrypt-btn");
   btn.disabled = true;
+  statusEl.textContent = "Encrypting your claim amount securely…";
   try {
     requireWallet("encrypting the claim amount");
     const dollars = Number($("enc-value").value);

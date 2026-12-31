@@ -25,6 +25,9 @@
 		# added so the Zama encryption library can run in the browser.
 		Content-Security-Policy "default-src 'self'; img-src 'self' data: https: *; style-src 'self' 'unsafe-inline' https: *; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https: *; font-src 'self' data: https: *; connect-src 'self' https: *; media-src 'self' https: *; object-src 'none'; frame-src 'self' https: *;"
 		-Server
+		# Never pair new HTML with an old cached script (that broke the
+		# encrypt button on phones after the UI simplification).
+		Cache-Control "no-cache"
 	}
 
 	root * .

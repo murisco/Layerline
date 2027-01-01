@@ -6,7 +6,7 @@
   <meta name="description" content="Layerline — confidential excess-of-loss reinsurance settlement on BSC testnet with Zama FHE. Treaty 1 placed and claim-settled; amounts stay private.">
   <meta name="theme-color" content="#0a1c33">
   <title>Layerline — Confidential Reinsurance Settlement</title>
-  <link rel="stylesheet" href="styles.css?v=20261231-plain1">
+  <link rel="stylesheet" href="styles.css?v=20270101-audit1">
   <script type="importmap">
   {"imports":{
     "viem":"https://cdn.jsdelivr.net/npm/viem@2.58.15/+esm",
@@ -14,8 +14,8 @@
     "@fhevm/sdk/viem":"https://cdn.jsdelivr.net/npm/@fhevm/sdk@0.14.10/viem/+esm",
     "@fhevm/sdk/chains":"https://cdn.jsdelivr.net/npm/@fhevm/sdk@0.14.10/chains/+esm"}}
   </script>
-  <script src="app.js?v=20261231-plain1" defer></script>
-  <script type="module" src="live.js?v=20261231-plain1"></script>
+  <script src="app.js?v=20270101-audit1" defer></script>
+  <script type="module" src="live.js?v=20270101-audit1"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -48,7 +48,7 @@
         Layerline works out and pays the claim while keeping the amounts hidden, so rivals
         cannot see the loss, the extra premium, or each other’s share.</p>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="#try">Try it in 60 seconds</a>
+        <a class="btn btn-primary" href="#try">Try it</a>
         <a class="btn btn-ghost" href="#treaty">View live agreement</a>
       </div>
       <p class="hero-note" id="top-bar-text">Checking the live agreement… Test only, no real money.</p>
@@ -181,16 +181,16 @@
           <thead><tr><th scope="col">Information</th><th scope="col">Public</th><th scope="col">Insurance co.<small>Cedent</small></th><th scope="col">Helper B<small>Reinsurer B</small></th><th scope="col">Money checker<small>Auditor</small></th></tr></thead>
           <tbody>
             <tr><th scope="row">Agreement exists &amp; status<small>Treaty</small></th><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
-            <tr><th scope="row">Total claim amount<small>Ground-up loss</small></th><td class="no">🔒</td><td class="yes">✓</td><td class="no">🔒</td><td class="partial">Bit*</td></tr>
-            <tr><th scope="row">Total paid back<small>Total payout / recovery</small></th><td class="no">🔒</td><td class="yes">✓</td><td class="no">🔒</td><td class="partial">Bit*</td></tr>
-            <tr><th scope="row">B’s share &amp; payment</th><td class="no">🔒</td><td class="no">🔒</td><td class="yes">✓</td><td class="partial">Bit*</td></tr>
-            <tr><th scope="row">Other shares</th><td class="no">🔒</td><td class="no">🔒</td><td class="no">🔒</td><td class="partial">Bit*</td></tr>
-            <tr><th scope="row">Extra premium<small>Reinstatement premium</small></th><td class="no">🔒</td><td class="yes">✓</td><td class="partial">Own</td><td class="partial">Bit*</td></tr>
+            <tr><th scope="row">Total claim amount<small>Ground-up loss</small></th><td class="no">🔒</td><td class="yes">✓</td><td class="no">🔒</td><td class="no">🔒</td></tr>
+            <tr><th scope="row">Total paid back<small>Total payout / recovery</small></th><td class="no">🔒</td><td class="yes">✓</td><td class="no">🔒</td><td class="no">🔒</td></tr>
+            <tr><th scope="row">B’s share &amp; payment</th><td class="no">🔒</td><td class="no">🔒</td><td class="yes">✓</td><td class="no">🔒</td></tr>
+            <tr><th scope="row">Other shares</th><td class="no">🔒</td><td class="no">🔒</td><td class="no">🔒</td><td class="no">🔒</td></tr>
+            <tr><th scope="row">Extra premium<small>Reinstatement premium</small></th><td class="no">🔒</td><td class="yes">✓</td><td class="partial">Own</td><td class="no">🔒</td></tr>
             <tr><th scope="row">Proof claim was paid<small>Settlement proof</small></th><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="fineprint">* The money checker can open only a yes/no answer — “is enough money locked up?” — not the amounts. <span class="tech-inline">Auditor · solvency bit · collateral</span></p>
+      <p class="fineprint">The money checker can open only one yes/no answer — “is enough money locked up?” — not any amount above. <span class="tech-inline">Auditor · solvency bit · collateral</span></p>
     </details>
 
     <details class="card disclosure">
@@ -264,7 +264,7 @@
         <li><span class="badge badge-done">Done</span><span><strong>Program live</strong> — private amounts and test-money payments. <span class="tech-inline">Contract · Zama FHE · cUSDCMock</span></span></li>
         <li><span class="badge badge-done">Done</span><span><strong>Agreement 1 claim paid</strong> — 34/34 records checked. <span class="tech-inline">Treaty 1 · placement · receipts</span></span></li>
         <li><span class="badge badge-done">Done</span><span><strong>Privacy proof</strong> — 29/29 right people could open numbers, 4/4 wrong people blocked. <span class="tech-inline">Decrypt proof</span></span></li>
-        <li><span class="badge badge-next">Test</span><span><strong>Phone wallet</strong> — opening a hidden number in the browser still needs an authorised-wallet test. <span class="tech-inline">In-browser decrypt</span></span></li>
+        <li><span class="badge badge-done">Done</span><span><strong>Phone wallet + hiding</strong> — wallet connected and a claim amount was hidden on a real iPhone. Opening a hidden number in the browser with an authorised wallet is still to be phone-tested. <span class="tech-inline">Encrypt proven · in-browser decrypt pending</span></span></li>
         <li><span class="badge badge-later">Later</span><span><strong>Money-checker amounts</strong> — yes/no answer only today. <span class="tech-inline">Auditor · solvency bit</span></span></li>
       </ul>
     </article>

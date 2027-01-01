@@ -87,9 +87,46 @@ function log(message, kind = "info") {
   while (list.children.length > 30) list.lastChild.remove();
 }
 
+const CUSTOM_ERROR_SELECTORS = {
+  "0xe6c4247b": "InvalidAddress", "0xbd8da931": "InvalidReinsurerSet",
+  "0x996221da": "TreatyNotFound", "0x8e78f0cb": "WrongStatus",
+  "0x06c0b113": "NotCedent", "0xd992db81": "NotAdjuster",
+  "0xfae1dc18": "NotInvitedReinsurer", "0x9fbfc589": "AlreadySubmitted",
+  "0xcfee82d0": "IncompletePlacement", "0x44b39ad8": "ClaimAlreadySettled",
+};
+function decodeRevert(err) {
+  const data = (err && (err.data || (err.rpcError && err.rpcError.data))) || "";
+  const raw = (err && err.message) || "";
+  const names = {
+    InvalidAddress: "One of the wallet addresses is not valid.",
+    InvalidReinsurerSet: "Helper-company list is not valid: use 2–10 different wallets, and you cannot list yourself.",
+    TreatyNotFound: "That agreement does not exist yet.",
+    WrongStatus: "This step is not available for the agreement/claim in its current state. It may already be done, or an earlier step is missing.",
+    NotCedent: "Only the insurance company that created this agreement can do this step.",
+    NotAdjuster: "Only the claim checker can do this step.",
+    NotInvitedReinsurer: "This wallet is not a helper company on this agreement.",
+    AlreadySubmitted: "This was already submitted. Doing it again is blocked so nothing is double-counted.",
+    IncompletePlacement: "Not ready yet: every helper company must send its share and lock money first, and shares must total 100%.",
+    ClaimAlreadySettled: "This claim was already worked out or paid. It cannot be done twice.",
+  };
+  const sel = typeof data === "string" ? data.slice(0, 10).toLowerCase() : "";
+  if (CUSTOM_ERROR_SELECTORS[sel]) return names[CUSTOM_ERROR_SELECTORS[sel]];
+  for (const [name, plain] of Object.entries(names)) if (raw.includes(name)) return plain;
+  if (/execution reverted|revert/i.test(raw))
+    return "The program rejected this step before your wallet opened. The agreement state or an earlier step does not allow it yet. Nothing was sent.";
+  return null;
+}
 function friendlyError(err) {
   const raw = (err && (err.shortMessage || err.message)) || String(err || "Unknown error");
   if (/user rejected|denied|4001/i.test(raw)) return "You rejected the request in your wallet. Nothing was sent.";
+  if (/insufficient funds|insufficient balance|not enough.*(bnb|gas|funds)/i.test(raw))
+    return "Not enough test BNB in this wallet to pay the network fee. This is BSC testnet (97) — get free test BNB from a faucet, then try again. Nothing was sent.";
+  if (/gas required exceeds|out of gas|gas limit|intrinsic gas/i.test(raw))
+    return "The wallet could not estimate the network fee for this step, usually because the program would reject it in its current state. Nothing was sent.";
+  if (/nonce|already known|replacement transaction/i.test(raw))
+    return "Wallet transaction order problem (nonce). Wait a few seconds for pending transactions, then try again. Nothing new was sent.";
+  const reverted = decodeRevert(err);
+  if (reverted) return reverted;
   if (/WebAssembly|wasm-unsafe-eval|Content Security Policy|unsafe-eval/i.test(raw))
     return "Secure encryption could not start in this browser. Nothing was sent. Please refresh the page and try again.";
   if (/timeout|timed out|HeadersTimeout/i.test(raw))
@@ -97,9 +134,8 @@ function friendlyError(err) {
   if (/Failed to fetch|NetworkError|fetch failed|Load failed/i.test(raw))
     return "Network request failed. Check your connection and try again — nothing was sent.";
   if (/TreatyNotFound/i.test(raw)) return "That agreement does not exist yet. (Treaty not found)";
-  /* Only show messages written for people. Browser/library errors can contain
-     code details, so replace anything unrecognised with a plain message. */
-  if (/^(Connect your wallet|Wrong network|Enter |Add |Claim checker|Money checker|Helper compan|You are the insurance company|Extra premium|Your share|Secure |No wallet|Open an agreement|That agreement|That claim|This agreement|Give the claim|Layerline is not|Opening|Hiding|All four|Cancelled|Unknown action)/.test(raw))
+  /* Messages written for people in this file pass through. */
+  if (/^(Connect your wallet|Wrong network|Enter |Add |Claim checker|Money checker|Helper compan|You are the insurance company|Extra premium|Your share|Secure |No wallet|No injected wallet|Wallet returned|Open an agreement|That agreement|That claim|This agreement|Give the claim|Layerline does not|Layerline is not|Opening|Hiding|All four|Cancelled|Unknown action|Only the|This step|This was already|This claim|This number|Not ready|Not enough|The program rejected|Hiding |Secure hiding|Agreement number|Claim number|Total cover|You pay first|Amounts|Each helper)/.test(raw))
     return raw;
   return "Something went wrong. Nothing was sent. Please refresh the page and try again.";
 }
@@ -210,7 +246,7 @@ async function refreshLive() {
     } else {
       badge.innerHTML = '<span class="dot" aria-hidden="true"></span> Live';
       $("live-summary").textContent =
-        count.toString() + " agreement(s) recorded. Open one below to see who is involved, its status and hidden numbers.";
+        count.toString() + " agreement(s) recorded. Open one in the Agreement tab to see who is involved, its status and hidden numbers.";
       $("top-bar-text").textContent =
         "Live on the test network with " + count.toString() + " agreement(s). Test only, no real money.";
       $("treaty-lookup-sub").textContent =
@@ -240,7 +276,7 @@ function renderWallet(message) {
       ? "Wrong network — switch"
       : short(state.account)
     : "Connect wallet";
-  $("wallet-connect-2").textContent = connected ? "Wallet connected" : "Connect wallet";
+  $("wallet-connect-2").textContent = connected ? (wrongNet ? "Switch to test network" : "Wallet connected ✓") : "Connect wallet";
   $("wallet-status").textContent = !connected
     ? "Not connected"
     : wrongNet
@@ -435,13 +471,13 @@ const TERM_FIELDS = [
   ["Extra premium still owed", "Premium owed", "uint64", "Insurance company (cedent)"],
 ];
 
-function handleRow(label, tech, handle, kind, who) {
+function handleRow(label, tech, handle, kind, who, allowed = []) {
   const zero = !handle || handle === ZERO_HANDLE;
   const btn = zero
     ? `<button class="btn btn-ghost btn-small" type="button" data-decrypt-none="${esc(label)}">Not set yet</button>`
     : kind === "public"
       ? `<button class="btn btn-ghost btn-small" type="button" data-decrypt-public="${esc(handle)}" data-label="${esc(label)}" data-kind="${esc(kind)}">Show yes/no answer</button>`
-      : `<button class="btn btn-ghost btn-small" type="button" data-decrypt-user="${esc(handle)}" data-label="${esc(label)}" data-kind="${esc(kind)}">Show my number</button>`;
+      : `<button class="btn btn-ghost btn-small" type="button" data-decrypt-user="${esc(handle)}" data-label="${esc(label)}" data-kind="${esc(kind)}" data-allowed="${esc(allowed.join(","))}" data-who="${esc(who)}">Show my number</button>`;
   return `<div class="handle-row">
     <div class="handle-meta"><strong>${esc(label)}</strong><span class="tech-label">${esc(tech)}</span><span>Who can open it: ${esc(who)}</span>
     <code class="mono break">${zero ? "— not set yet" : esc(handle)}</code></div>
@@ -462,10 +498,10 @@ async function loadHandles() {
     ]);
     const tw = words(termsHex);
     let html = "<h4>Agreement numbers <span class=\"tech-inline\">Treaty terms</span></h4>" +
-      TERM_FIELDS.map(([label, tech, kind, who], i) => handleRow(label, tech, wBytes32(tw[i]), kind, who)).join("");
+      TERM_FIELDS.map(([label, tech, kind, who], i) => handleRow(label, tech, wBytes32(tw[i]), kind, who, ["cedent"])).join("");
     html += "<h4>Yes/no checks <span class=\"tech-inline\">Compliance bits</span></h4>" +
       handleRow("Ready to start?", "Placement bit — shares total 100% and locked money covers the limit", wBytes32(words(placementHex)[0]), "public", "Everyone") +
-      handleRow("Enough money locked up?", "Solvency bit — collateral covers remaining limit", wBytes32(words(solvencyHex)[0]), "bool", "Money checker (auditor)");
+      handleRow("Enough money locked up?", "Solvency bit — collateral covers remaining limit", wBytes32(words(solvencyHex)[0]), "bool", "Money checker (auditor)", ["auditor"]);
 
     const me = t.reinsurers.find((r) => sameAddr(r, state.account));
     if (me) {
@@ -473,10 +509,10 @@ async function loadHandles() {
       const pw = words(posHex);
       html += "<h4>Your helper-company position <span class=\"tech-inline\">Reinsurer position</span></h4>" +
         `<p class="card-sub">Share sent: ${wBool(pw[1]) ? "yes" : "no"} · Money locked up: ${wBool(pw[2]) ? "yes" : "no"}</p>` +
-        handleRow("My share", "Reinsurer share", wBytes32(pw[3]), "uint16", "You") +
-        handleRow("My money locked up", "My collateral", wBytes32(pw[4]), "uint64", "You") +
-        handleRow("Claims I have paid", "My paid losses", wBytes32(pw[5]), "uint64", "You") +
-        handleRow("Extra premium owed to me", "My premium receivable", wBytes32(pw[6]), "uint64", "You");
+        handleRow("My share", "Reinsurer share", wBytes32(pw[3]), "uint16", "You", ["reinsurer"]) +
+        handleRow("My money locked up", "My collateral", wBytes32(pw[4]), "uint64", "You", ["reinsurer"]) +
+        handleRow("Claims I have paid", "My paid losses", wBytes32(pw[5]), "uint64", "You", ["reinsurer"]) +
+        handleRow("Extra premium owed to me", "My premium receivable", wBytes32(pw[6]), "uint64", "You", ["reinsurer"]);
     } else {
       html += '<p class="fineprint">Connect as a helper company on this agreement to see your own hidden numbers here.</p>';
     }
@@ -491,14 +527,14 @@ async function loadHandles() {
 function claimHandlesHtml(c) {
   return "<h4>Claim " + esc(c.claimId) + (c.settled ? " · paid" : " · not paid yet") + "</h4>" +
     `<p class="card-sub">Claim document fingerprint: <code class="mono break">${esc(c.documentHash)}</code> <span class="tech-inline">Document hash</span></p>` +
-    handleRow("Total claim amount", "Claim amount", c.claimAmount, "uint64", "Insurance company & claim checker") +
-    handleRow("Money that should be paid back", "Intended recovery", c.intendedRecovery, "uint64", "Insurance company (cedent)") +
-    handleRow("Money actually worked out", "Actual recovery", c.actualRecovery, "uint64", "Insurance company (cedent)") +
-    handleRow("Money sent back", "Recovery transferred", c.recovery, "uint64", "Insurance company (cedent)") +
-    handleRow("Extra premium after claim", "Reinstatement premium", c.reinstatementPremium, "uint64", "Insurance company (cedent)") +
+    handleRow("Total claim amount", "Claim amount", c.claimAmount, "uint64", "Insurance company & claim checker", ["cedent","adjuster"]) +
+    handleRow("Money that should be paid back", "Intended recovery", c.intendedRecovery, "uint64", "Insurance company (cedent)", ["cedent"]) +
+    handleRow("Money actually worked out", "Actual recovery", c.actualRecovery, "uint64", "Insurance company (cedent)", ["cedent"]) +
+    handleRow("Money sent back", "Recovery transferred", c.recovery, "uint64", "Insurance company (cedent)", ["cedent"]) +
+    handleRow("Extra premium after claim", "Reinstatement premium", c.reinstatementPremium, "uint64", "Insurance company (cedent)", ["cedent"]) +
     handleRow("Claim paid?", "Settled bit", c.settledBit, "public", "Everyone") +
     (c.myPayment
-      ? handleRow("My claim payment", "Reinsurer claim payment", c.myPayment, "uint64", "You (helper company)")
+      ? handleRow("My claim payment", "Reinsurer claim payment", c.myPayment, "uint64", "You (helper company)", ["reinsurer"])
       : "");
 }
 
@@ -507,7 +543,11 @@ async function loadClaim() {
     $("treaty-message").textContent = "Open an agreement first, then open a claim on it.";
     return;
   }
-  const claimId = $("claim-id").value || "1";
+  const claimId = ($("claim-id").value || "1").trim();
+  if (!/^\d+$/.test(claimId) || BigInt(claimId) < 1n) {
+    $("treaty-message").textContent = "Claim number must be a whole number of 1 or more.";
+    return;
+  }
   $("treaty-message").textContent = "Opening Claim " + claimId + "…";
   try {
     const hex = await ethCall(CONFIG.layerline, encodeCall(SEL.claimOf, ["uint", "uint"], [state.treaty.id, claimId]));
@@ -610,17 +650,36 @@ const relayerOptions = (onProgress) => ({
   },
 });
 
-async function encryptValue(type, value, statusEl) {
+async function encryptValue(type, value, statusEl, label = "this amount") {
   requireWallet("hiding this amount");
-  const client = await freshFhevmClient();
-  if (statusEl) statusEl.textContent = "Hiding securely with Zama. This can take seconds to minutes — please keep this page open.";
-  const result = await client.encryptValue({
-    value: { type, value },
-    contractAddress: CONFIG.layerline,
-    userAddress: state.account,
-    options: relayerOptions((m) => statusEl && (statusEl.textContent = m)),
-  });
-  return { handle: result.encryptedValue, proof: result.inputProof };
+  let lastError = null;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const client = await freshFhevmClient();
+      if (statusEl) statusEl.textContent = "Hiding " + label + " securely with Zama" +
+        (attempt > 1 ? " (try " + attempt + " of 3)" : "") +
+        ". This can take seconds to minutes — please keep this page open.";
+      const result = await client.encryptValue({
+        value: { type, value },
+        contractAddress: CONFIG.layerline,
+        userAddress: state.account,
+        options: relayerOptions((m) => statusEl && (statusEl.textContent = m)),
+      });
+      if (!result || !result.encryptedValue || !result.inputProof)
+        throw new Error("Secure hiding returned an incomplete result for " + label + ".");
+      return { handle: result.encryptedValue, proof: result.inputProof };
+    } catch (err) {
+      lastError = err;
+      if (/user rejected|denied|4001/i.test((err && err.message) || "")) throw err;
+      if (attempt < 3) await new Promise((r) => setTimeout(r, 5000));
+    }
+  }
+  const why = friendlyError(lastError);
+  throw new Error("Hiding " + label + " failed after 3 tries. " +
+    (why.startsWith("Something went wrong")
+      ? "The secure hiding service (Zama relayer) did not answer properly."
+      : why) +
+    " Nothing was sent. Tap the button again — it will retry from where it stopped.");
 }
 
 async function getPermit(statusEl) {
@@ -659,9 +718,23 @@ function formatClear(kind, typed) {
   return n.toString();
 }
 
-async function decryptUser(handle, label, kind, resultEl) {
+async function decryptUser(handle, label, kind, resultEl, allowed = [], who = "") {
   try {
     requireWallet("opening a hidden number");
+    if (allowed.length && state.treaty) {
+      const t = state.treaty;
+      const mine = [];
+      if (sameAddr(state.account, t.cedent)) mine.push("cedent");
+      if (sameAddr(state.account, t.adjuster)) mine.push("adjuster");
+      if (sameAddr(state.account, t.auditor)) mine.push("auditor");
+      if (t.reinsurers.some((r) => sameAddr(state.account, r))) mine.push("reinsurer");
+      if (!allowed.some((a) => mine.includes(a))) {
+        resultEl.textContent = "This number is not yours to open. Only " + who +
+          " can open it. Your wallet is " + (mine.length ? "a different party on this agreement" : "not part of this agreement") +
+          ", so no signature was requested.";
+        return;
+      }
+    }
     resultEl.textContent = "Preparing permission…";
     const permit = await getPermit(resultEl);
     const client = await freshFhevmClient();
@@ -701,7 +774,8 @@ function wireDecryptButtons(root) {
   root.querySelectorAll("[data-decrypt-user]").forEach((btn) =>
     btn.addEventListener("click", () =>
       decryptUser(btn.dataset.decryptUser, btn.dataset.label, btn.dataset.kind,
-        btn.closest(".handle-row").querySelector(".handle-result"))));
+        btn.closest(".handle-row").querySelector(".handle-result"),
+        (btn.dataset.allowed || "").split(",").filter(Boolean), btn.dataset.who || "")));
   root.querySelectorAll("[data-decrypt-public]").forEach((btn) =>
     btn.addEventListener("click", () =>
       decryptPublic(btn.dataset.decryptPublic, btn.dataset.label,
@@ -716,6 +790,32 @@ function wireDecryptButtons(root) {
 /* ---------------- transactions ---------------- */
 async function sendTx(to, data, label, statusEl) {
   requireWallet(label);
+  if (statusEl) statusEl.textContent = "Checking this step first, before your wallet opens…";
+  try {
+    await rpc("eth_call", [{ from: state.account, to, data, value: "0x0" }, "latest"]);
+  } catch (err) {
+    if (err.rpcError) throw new Error(decodeRevert(err) ||
+      "The program rejected this step before your wallet opened. Nothing was sent.");
+    /* Transport failure during the check: let the wallet try; it will
+       surface its own specific error rather than a generic page error. */
+  }
+  try {
+    const [gasHex, priceHex, balHex] = await Promise.all([
+      rpc("eth_estimateGas", [{ from: state.account, to, data, value: "0x0" }]),
+      rpc("eth_gasPrice", []),
+      rpc("eth_getBalance", [state.account, "latest"]),
+    ]);
+    const needed = BigInt(gasHex) * BigInt(priceHex);
+    const balance = BigInt(balHex);
+    if (balance < needed)
+      throw new Error("Not enough test BNB for the network fee: this wallet has about " +
+        (Number(balance) / 1e18).toFixed(5) + " tBNB and this step needs about " +
+        (Number(needed) / 1e18).toFixed(5) + " tBNB. Get free BSC testnet (97) BNB from a faucet, then try again. Nothing was sent.");
+  } catch (err) {
+    if (/Not enough test BNB/.test(err.message || "")) throw err;
+    if (err.rpcError) throw new Error(decodeRevert(err) ||
+      "The program rejected this step before your wallet opened. Nothing was sent.");
+  }
   if (statusEl) statusEl.textContent = "Opening your wallet: " + label + " on the test network. Check it before approving.";
   const hash = await provider().request({
     method: "eth_sendTransaction",
@@ -746,9 +846,10 @@ async function sendTx(to, data, label, statusEl) {
   return { hash, ok: null };
 }
 
-const dollarsToBase = (v) => {
+const dollarsToBase = (v, label = "dollar amount") => {
   const n = Number(v);
-  if (!Number.isFinite(n) || n < 0) throw new Error("Enter a dollar amount of $0 or more.");
+  if (!Number.isFinite(n) || n < 0) throw new Error("Enter a " + label + " of $0 or more.");
+  if (n > 1e12) throw new Error("Enter a smaller " + label + " — that amount is too large for this program.");
   return BigInt(Math.round(n * 10 ** CONFIG.tokenDecimals));
 };
 
@@ -776,23 +877,27 @@ function renderActions() {
   }
   const t = state.treaty;
   const role = roleOf(state.account);
-  const claimId = $("claim-id").value || "1";
+  const claimId = /^\d+$/.test(($("claim-id").value || "1").trim()) ? $("claim-id").value.trim() : "1";
   const reinsurerOptions = t.reinsurers
     .map((r, i) => `<option value="${esc(r)}">Helper company ${i + 1} (reinsurer) · ${esc(short(r))}</option>`).join("");
   let html = `<p class="card-sub">Agreement #${esc(t.id)} · ${esc(STATUS[t.status])} · you are <strong>${esc(role)}</strong>.</p>`;
 
-  if (role && role.startsWith("Insurance company")) {
+  if (role && role.startsWith("Insurance company") && t.status === 0) {
     html += actionBlock("Check agreement is ready", "Submit placement",
       "The program checks helper shares add up to 100% and locked money covers the maximum. It publishes only a yes/no answer. Every helper company must send its share and lock money first.",
       `<button class="btn btn-primary" type="button" data-action="submit-placement">Check it is ready</button>`);
+  }
+  if (role && role.startsWith("Insurance company") && t.status === 1) {
     html += actionBlock("Start agreement", "Finalise placement",
       "Opens the public yes/no answer and records it. Anyone may send this step; the proof cannot be forged.",
       `<button class="btn btn-primary" type="button" data-action="finalise-placement">Start agreement</button>`);
+  }
+  if (role && role.startsWith("Insurance company") && t.status === 2) {
     html += actionBlock("Close agreement", "Close treaty",
       "Only an active agreement can be closed. This is final.",
       `<button class="btn btn-ghost" type="button" data-action="close-treaty">Close agreement</button>`);
   }
-  if (role && role.startsWith("Helper company")) {
+  if (role && role.startsWith("Helper company") && t.status === 0) {
     html += actionBlock("Send my hidden share", "Submit encrypted reinsurer share",
       "Enter your share as a percent, for example 30 means 30%. It is hidden before sending; rivals never see it.",
       `<div class="inline-form"><label><span class="plain-label">My share (%)</span><span class="tech-label">Converted to bps</span> <input type="number" min="0.01" max="100" step="0.01" value="30" data-input="share-percent"></label>
@@ -803,7 +908,7 @@ function renderActions() {
        <div class="btn-row"><button class="btn btn-ghost" type="button" data-action="set-operator">1 · Allow for 1 hour</button>
        <button class="btn btn-primary" type="button" data-action="submit-collateral">2 · Hide &amp; lock up money</button></div>`);
   }
-  if (role && role.startsWith("Claim checker")) {
+  if (role && role.startsWith("Claim checker") && t.status === 2) {
     html += actionBlock("Work out claim", "Calculate claim · phase 1",
       "Hide the total claim amount and let the program work out money paid back. Claim number is currently " + esc(claimId) + ".",
       `<div class="form-grid"><label><span class="plain-label">Claim document name</span><span class="tech-label">Document label · only its fingerprint is recorded</span> <input type="text" value="layerline-demo-claim-${esc(claimId)}" data-input="claim-label"></label>
@@ -816,15 +921,27 @@ function renderActions() {
   if (role && role.startsWith("Money checker")) {
     html += `<p class="empty-state">Money checker: open the “Enough money locked up?” yes/no answer in the Agreement tab. You cannot open the amounts in this version.</p>`;
   }
-  /* Permissionless phases: anyone may relay them. */
-  html += actionBlock("Pay one helper company’s share", "Settle reinsurer share · phase 2 · anyone may relay",
+  /* Permissionless phases: anyone may relay them, but only when the claim
+     is actually at that phase — otherwise say why instead of a dead button. */
+  const claimHere = state.claim && state.claim.treatyId === t.id && state.claim.claimId === claimId;
+  if (!claimHere) {
+    html += `<p class="empty-state">Claim payment steps appear after you open Claim ${esc(claimId)} in the Agreement tab, so this page knows which phase it is at.</p>`;
+  } else if (!state.claim.settled) {
+    html += actionBlock("Pay one helper company’s share", "Settle reinsurer share · phase 2 · anyone may relay",
     "Pays that helper company’s hidden share of Claim " + esc(claimId) + " from its locked-up money. Repeat for each helper company.",
     `<div class="inline-form"><label><span class="plain-label">Helper company</span><span class="tech-label">Reinsurer</span> <select data-input="settle-reinsurer">${reinsurerOptions}</select></label>
      <button class="btn btn-ghost" type="button" data-action="settle-share">Pay this share</button></div>`);
-  html += actionBlock("Record extra-premium share", "Record reinstatement premium share · phase 4 · anyone may relay",
+  }
+  if (claimHere && state.claim.settled) {
+    html += actionBlock("Record extra-premium share", "Record reinstatement premium share · phase 4 · anyone may relay",
     "Records that helper company’s share of extra premium for Claim " + esc(claimId) + " after payment is finished.",
     `<div class="inline-form"><label><span class="plain-label">Helper company</span><span class="tech-label">Reinsurer</span> <select data-input="premium-reinsurer">${reinsurerOptions}</select></label>
      <button class="btn btn-ghost" type="button" data-action="record-premium">Record extra-premium share</button></div>`);
+  }
+  if (t.status !== 0 && role && role.startsWith("Helper company"))
+    html += `<p class="empty-state">Share and locked-money steps are finished for this agreement — it is already ${esc(STATUS[t.status].toLowerCase())}.</p>`;
+  if (t.status === 3)
+    html += `<p class="empty-state">This agreement is closed. No further actions are available.</p>`;
 
   box.innerHTML = html;
   box.querySelectorAll("[data-action]").forEach((btn) =>
@@ -836,7 +953,8 @@ async function runAction(btn) {
   const statusEl = block.querySelector(".action-status");
   const input = (name) => block.querySelector(`[data-input="${name}"]`)?.value;
   const t = state.treaty;
-  const claimId = $("claim-id").value || "1";
+  const claimId = ($("claim-id").value || "1").trim();
+  if (!/^\d+$/.test(claimId) || BigInt(claimId) < 1n) { statusEl.textContent = "Claim number must be a whole number of 1 or more."; return; }
   btn.disabled = true;
   try {
     requireWallet("this action");
@@ -875,7 +993,7 @@ async function runAction(btn) {
         const bps = Math.round(sharePercent * 100);
         if (!Number.isFinite(sharePercent) || sharePercent <= 0 || sharePercent > 100 || Math.abs(sharePercent * 100 - bps) > 1e-9)
           throw new Error("Enter your share as a percent above 0 and up to 100, with at most 2 decimal places.");
-        const enc = await encryptValue("uint16", bps, statusEl);
+        const enc = await encryptValue("uint16", bps, statusEl, "your share");
         await sendTx(CONFIG.layerline,
           encodeCall(SEL.submitShare, ["uint", "bytes32", "bytes"], [t.id, enc.handle, enc.proof]),
           "Send my hidden share", statusEl);
@@ -894,7 +1012,7 @@ async function runAction(btn) {
         if (!wBool(words(isOpHex)[0]))
           throw new Error("Layerline does not have permission yet. Do step 1 first, then try again. Nothing was sent.");
         const amount = dollarsToBase(input("collateral-usd"));
-        const enc = await encryptValue("uint64", amount, statusEl);
+        const enc = await encryptValue("uint64", amount, statusEl, "your locked-up money");
         await sendTx(CONFIG.layerline,
           encodeCall(SEL.submitCollateral, ["uint", "bytes32", "bytes"], [t.id, enc.handle, enc.proof]),
           "Lock up my money", statusEl);
@@ -906,7 +1024,7 @@ async function runAction(btn) {
         if (!label) throw new Error("Give the claim a document name. Only its fingerprint is recorded, not the document.");
         const docHash = viem.keccak256(viem.stringToBytes(label));
         const amount = dollarsToBase(input("claim-usd"));
-        const enc = await encryptValue("uint64", amount, statusEl);
+        const enc = await encryptValue("uint64", amount, statusEl, "the claim amount");
         await sendTx(CONFIG.layerline,
           encodeCall(SEL.calculateClaim, ["uint", "uint", "bytes32", "bytes32", "bytes"],
             [t.id, claimId, docHash, enc.handle, enc.proof]),
@@ -948,10 +1066,10 @@ async function encryptTest() {
   try {
     requireWallet("hiding the claim amount");
     const dollars = Number($("enc-value").value);
-    if (!Number.isFinite(dollars) || dollars < 0)
-      throw new Error("Enter a claim amount of $0 or more.");
+    if (!Number.isFinite(dollars) || dollars <= 0)
+      throw new Error("Enter a claim amount above $0.");
     const started = Date.now();
-    await encryptValue("uint64", dollarsToBase(dollars), statusEl);
+    await encryptValue("uint64", dollarsToBase(dollars), statusEl, "your claim amount");
     const secs = ((Date.now() - started) / 1000).toFixed(1);
     const shown = dollars.toLocaleString("en-US", { maximumFractionDigits: 6 });
     statusEl.textContent = "Hidden ✓ Your $" + shown + " claim amount is now private. No transaction was sent and no funds moved.";
@@ -962,6 +1080,7 @@ async function encryptTest() {
        </dl>`;
     log("Claim amount hidden successfully (" + secs + "s).");
   } catch (err) {
+    $("enc-result").innerHTML = "";
     statusEl.textContent = friendlyError(err);
     log("Hiding claim amount failed: " + esc(friendlyError(err)), "error");
   } finally {
@@ -987,6 +1106,20 @@ async function createTreaty() {
       throw new Error("You are the insurance company, so you cannot also be a helper company on your own agreement.");
     if (new Set(reinsurers.map((r) => r.toLowerCase())).size !== reinsurers.length)
       throw new Error("Helper-company wallet addresses must all be different.");
+    if (sameAddr(adjuster, auditor)) throw new Error("Claim checker and money checker must be different wallets.");
+    if (sameAddr(adjuster, state.account) || sameAddr(auditor, state.account))
+      throw new Error("You are the insurance company, so claim checker and money checker must be other wallets.");
+    if (reinsurers.some((r) => sameAddr(r, adjuster) || sameAddr(r, auditor)))
+      throw new Error("Helper companies must be different wallets from the claim checker and money checker.");
+    const retentionUsd = Number($("ct-retention").value);
+    const limitUsd = Number($("ct-limit").value);
+    const aggregateUsd = Number($("ct-aggregate").value);
+    if (!Number.isFinite(retentionUsd) || retentionUsd < 0)
+      throw new Error("You pay first must be $0 or more.");
+    if (!Number.isFinite(limitUsd) || limitUsd <= 0)
+      throw new Error("Helper companies pay up to must be above $0.");
+    if (!Number.isFinite(aggregateUsd) || aggregateUsd < limitUsd)
+      throw new Error("Total cover for the whole agreement must be at least the helper-companies-pay-up-to amount.");
     const premiumPercent = Number($("ct-premium").value);
     const premiumBps = Math.round(premiumPercent * 100);
     if (!Number.isFinite(premiumPercent) || premiumPercent < 0 || premiumPercent > 100 || Math.abs(premiumPercent * 100 - premiumBps) > 1e-9)
@@ -998,10 +1131,13 @@ async function createTreaty() {
       ["total cover", "uint64", dollarsToBase($("ct-aggregate").value)],
       ["extra premium percent", "uint16", premiumBps],
     ];
-    const encrypted = [];
-    for (let i = 0; i < steps.length; i++) {
+    const cacheKey = [state.account, adjuster, auditor, reinsurers.join(","), retentionUsd, limitUsd, aggregateUsd, premiumBps].join("|");
+    if (!state.createCache || state.createCache.key !== cacheKey)
+      state.createCache = { key: cacheKey, encrypted: [] };
+    const encrypted = state.createCache.encrypted;
+    for (let i = encrypted.length; i < steps.length; i++) {
       statusEl.textContent = `Hiding ${steps[i][0]} (${i + 1}/4) securely… if this takes too long, nothing is sent.`;
-      encrypted.push(await encryptValue(steps[i][1], steps[i][2], statusEl));
+      encrypted.push(await encryptValue(steps[i][1], steps[i][2], statusEl, steps[i][0]));
     }
     statusEl.textContent = "All four numbers are hidden. Opening your wallet to create the agreement…";
     const data = encodeCall(
@@ -1014,9 +1150,14 @@ async function createTreaty() {
        encrypted[3].handle, encrypted[3].proof]
     );
     const { ok } = await sendTx(CONFIG.layerline, data, "Create protection agreement", statusEl);
-    if (ok && state.treatyCount !== null) {
-      $("treaty-id").value = (state.treatyCount).toString();
-      await loadTreaty(state.treatyCount);
+    if (ok) {
+      state.createCache = null;
+      statusEl.textContent = "Agreement created ✓ Opening it in the Agreement tab…";
+      if (state.treatyCount !== null) {
+        $("treaty-id").value = (state.treatyCount).toString();
+        location.hash = "treaty";
+        await loadTreaty(state.treatyCount);
+      }
     }
   } catch (err) {
     statusEl.textContent = friendlyError(err);
@@ -1029,11 +1170,19 @@ async function createTreaty() {
 /* ---------------- wiring ---------------- */
 function copyText(text, statusEl, label) {
   const done = () => statusEl && (statusEl.textContent = "Copied " + label + ": " + text);
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).then(done).catch(() => {
-      if (statusEl) statusEl.textContent = label + ": " + text + " (copy not available here)";
-    });
-  } else if (statusEl) statusEl.textContent = label + ": " + text;
+  const fallback = () => {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch { ok = false; }
+    ta.remove();
+    if (ok) done();
+    else if (statusEl) statusEl.textContent = "Copy did not work here — long-press to copy: " + text;
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText)
+    navigator.clipboard.writeText(text).then(done).catch(fallback);
+  else fallback();
 }
 
 function init() {
@@ -1047,11 +1196,15 @@ function init() {
         })
         .catch((e) => renderWallet(friendlyError(e)));
     } else if (state.account) {
-      document.getElementById("live").scrollIntoView({ behavior: "smooth" });
-      renderWallet("Already connected as " + state.account + " on chain " + state.chainId + ".");
+      location.hash = "try";
+      renderWallet("Already connected as " + state.account + " on chain " + state.chainId + ". Your actions are in Step 3 below.");
     } else connectWallet();
   });
-  $("wallet-connect-2").addEventListener("click", connectWallet);
+  $("wallet-connect-2").addEventListener("click", () => {
+    if (state.account && state.chainId !== CONFIG.chainId) $("wallet-switch").click();
+    else if (state.account) renderWallet("Already connected as " + state.account + ". Hide an amount in Step 2, or do your part in Step 3.");
+    else connectWallet();
+  });
   $("wallet-switch").addEventListener("click", async () => {
     try {
       if (!provider()) throw new Error("No injected wallet found. Install MetaMask or open this page in a wallet browser first.");
@@ -1076,15 +1229,16 @@ function init() {
   $("refresh-live").addEventListener("click", async () => {
     $("live-badge").innerHTML = '<span class="dot" aria-hidden="true"></span> Checking…';
     await refreshLive();
+    if (state.treaty) await loadTreaty(state.treaty.id, { quiet: true });
   });
   $("copy-contract").addEventListener("click", () =>
     copyText(CONFIG.layerline, $("copy-contract-status"), "program address"));
   $("copy-contract-2").addEventListener("click", () =>
     copyText(CONFIG.layerline, $("copy-status"), "program address"));
   $("load-treaty").addEventListener("click", () => {
-    const id = $("treaty-id").value;
-    if (!id || BigInt(id) < 1n) {
-      $("treaty-message").textContent = "Enter an agreement number of 1 or more.";
+    const id = $("treaty-id").value.trim();
+    if (!/^\d+$/.test(id) || BigInt(id) < 1n) {
+      $("treaty-message").textContent = "Agreement number must be a whole number of 1 or more.";
       return;
     }
     loadTreaty(id);
